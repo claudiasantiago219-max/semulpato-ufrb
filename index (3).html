@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMTg2Nzg5NzQwNjM3ODYzMTg5OCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzgxMjgxMmUxNjUzMTUyMWZfZ2lyYV9heGVfc3VzX3JvbGV0YV8zZF81MGNtLmh0bWwtOTk1In0sImV4cCI6MTc5Njc4NzM4NCwiaWF0IjoxNzk2NzgzNzg0LCJhbGciOiJSUzI1NiJ9.HN1XWrgRylQ1fZrwpN7NN7nMnSCQeCmOZhufOe7llpdknuG9NbttYh1wqMvT64oXuF73qmrlapg7joMlY1WN5Cz7I1iTfQUg6mF_llF0pd9SkwqORc45DqI7JWXXijCoFj1XVkpCwVjUJ54_eo6YPUQOdlyzbFHP9_nICFVSNkMKEy-BryYjFlrGDnEBTvfiyinguYkRATyydvc5S7qwxS6CR0CDIsStk1C1D9sGsKJncKKeCUIsG9rpZIrTJwDkJzN1ZuZvpEH0yRtuPZYt_8mPIrfYKca1yZniwP8ddCLWfcGLAsCTsvkChIxkt0Dl7a4fKXQkVj6-D_uJk0UOXA","c_812812e16531521f_gira_axe_sus_roleta_3d_50cm.html-995")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gira Axé &amp; SUS — Roleta 3D &amp; Disco 50cm (SEMULPATO UFRB)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: #0b1320;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        .hud-layer {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .interactive {
+            pointer-events: auto;
+        }
+        @keyframes pulse-spin {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(245, 158, 11, 0.5); }
+            50% { transform: scale(1.04); box-shadow: 0 0 36px rgba(16, 185, 129, 0.85); }
+        }
+        .btn-spin-active {
+            animation: pulse-spin 2s infinite;
+        }
+        @keyframes popCard {
+            0% { opacity: 0; transform: scale(0.9) translateY(16px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-pop {
+            animation: popCard 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.left-0{left:0px}.right-0{right:0px}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-2\.5{height:0.625rem}.h-48{height:12rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-screen{height:100vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.w-48{width:12rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-\[260px\]{max-width:260px}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-t{border-top-width:1px}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-amber-400\/70{border-color:rgb(251 191 36 / 0.7)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-400\/70{border-color:rgb(52 211 153 / 0.7)}.border-emerald-500\/50{border-color:rgb(16 185 129 / 0.5)}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87 / var(--tw-border-opacity, 1))}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/85{background-color:rgb(2 6 23 / 0.85)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-400{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-sky-400{--tw-gradient-from:#38bdf8 var(--tw-gradient-from-position);--tw-gradient-to:rgb(56 189 248 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-yellow-500{--tw-gradient-to:rgb(234 179 8 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #eab308 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-amber-500{--tw-gradient-to:#f59e0b var(--tw-gradient-to-position)}.to-blue-600{--tw-gradient-to:#2563eb var(--tw-gradient-to-position)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-teal-500{--tw-gradient-to:#14b8a6 var(--tw-gradient-to-position)}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1{padding-bottom:0.25rem}.pl-4{padding-left:1rem}.pt-1\.5{padding-top:0.375rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-80{opacity:0.8}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-300:hover{--tw-bg-opacity:1;background-color:rgb(252 211 77 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:from-amber-300:hover{--tw-gradient-from:#fcd34d var(--tw-gradient-from-position);--tw-gradient-to:rgb(252 211 77 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-amber-400:hover{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-emerald-400:hover{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-emerald-400:hover{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.hover\:to-orange-400:hover{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.hover\:to-teal-400:hover{--tw-gradient-to:#2dd4bf var(--tw-gradient-to-position)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:opacity-50:disabled{opacity:0.5}@media (min-width: 640px){.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:0.5rem}.sm\:gap-3{gap:0.75rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}</style></head>
+<body>
+
+    <!-- Cena 3D da Roleta -->
+    <div id="canvas-container"></div>
+
+    <!-- Interface HUD -->
+    <div class="hud-layer flex flex-col justify-between h-screen p-3 sm:p-5">
+
+        <!-- Topo: Placar de Equipes + Botões Disco 50cm & QR Code -->
+        <header class="flex flex-wrap items-start justify-between gap-2">
+            <!-- Placar das 2 Equipes -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 interactive">
+                <div id="team-card-0" class="flex items-center gap-2.5 bg-slate-900/90 backdrop-blur-md border-2 border-sky-400 rounded-2xl px-3 py-2 shadow-xl transition-all">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-lg shadow">🏥</div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-white">Equipe SUS</span>
+                            <span id="team-badge-0" class="text-[10px] uppercase bg-sky-400 text-slate-950 px-1.5 py-0.5 rounded-full font-extrabold">Vez</span>
+                        </div>
+                        <div class="text-xs text-slate-300">Pontos: <strong id="team-pts-0" class="text-amber-300 text-sm">0</strong></div>
+                    </div>
+                </div>
+
+                <div id="team-card-1" class="flex items-center gap-2.5 bg-slate-900/80 backdrop-blur-md border-2 border-slate-700 rounded-2xl px-3 py-2 shadow-xl opacity-80 transition-all">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-500 flex items-center justify-center text-lg shadow">🌿</div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-bold text-white">Equipe Axé</span>
+                            <span id="team-badge-1" class="hidden text-[10px] uppercase bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-full font-extrabold">Vez</span>
+                        </div>
+                        <div class="text-xs text-slate-300">Pontos: <strong id="team-pts-1" class="text-amber-300 text-sm">0</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ferramentas para o Evento SEMULPATO -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 interactive">
+                <button id="btn-download-game" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold rounded-xl px-3 py-2 text-xs sm:text-sm flex items-center gap-1.5 shadow-lg transition cursor-pointer">
+                    <span>⬇️</span>
+                    <span>Baixar Jogo (index.html)</span>
+                </button>
+                <button id="btn-disc-50cm" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold rounded-xl px-3 py-2 text-xs sm:text-sm flex items-center gap-1.5 shadow-lg transition cursor-pointer">
+                    <span>🎯</span>
+                    <span>Disco 50 cm (Imprimir/Colar)</span>
+                </button>
+                <button id="btn-qr" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold rounded-xl px-3 py-2 text-xs sm:text-sm flex items-center gap-1.5 shadow-lg transition cursor-pointer">
+                    <span>📱</span>
+                    <span>QR Code</span>
+                </button>
+                <button id="btn-info" class="bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold shadow-lg transition cursor-pointer">
+                    ℹ️ UFRB
+                </button>
+                <button id="btn-sound" class="bg-slate-900/90 hover:bg-slate-800 text-white border border-slate-700 rounded-xl p-2 text-sm shadow-lg transition cursor-pointer">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- Barra de Status -->
+        <div class="flex justify-center mt-1">
+            <div id="status-banner" class="bg-slate-900/90 backdrop-blur-md border border-slate-700 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-medium shadow-xl text-center max-w-xl">
+                <strong>Gira Axé &amp; SUS (SEMULPATO UFRB)</strong> • Clique em <strong>Girar Roleta 3D</strong> para sortear o eixo temático!
+            </div>
+        </div>
+
+        <!-- Rodapé: Botão Girar Roleta -->
+        <footer class="flex flex-col items-center gap-2 pb-1">
+            <div class="flex items-center gap-3 interactive">
+                <button id="btn-spin" class="btn-spin-active bg-gradient-to-r from-amber-400 via-yellow-500 to-emerald-500 hover:from-amber-300 hover:to-emerald-400 active:scale-95 disabled:opacity-50 disabled:pointer-events-none text-slate-950 font-display font-bold text-base sm:text-xl px-8 py-4 rounded-2xl shadow-2xl flex items-center gap-3 transition-all cursor-pointer">
+                    <span class="text-2xl">🎡</span>
+                    <span id="btn-spin-text">Girar Roleta 3D (Equipe SUS)</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODAL 1: DESAFIO SORTEADO PELA ROLETA -->
+    <div id="challenge-modal" class="hidden fixed inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-pop bg-slate-900 border-2 border-slate-700 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl text-white relative overflow-hidden max-h-[92vh] overflow-y-auto">
+            <div id="chal-bar" class="absolute top-0 left-0 right-0 h-2.5 bg-amber-400"></div>
+
+            <div class="flex items-center justify-between gap-2 mb-3 mt-1">
+                <span id="chal-sector" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    Eixo Sorteado
+                </span>
+                <span id="chal-pts-tag" class="text-xs font-bold text-emerald-300">+20 pontos</span>
+            </div>
+
+            <h2 id="chal-title" class="font-display text-xl sm:text-2xl font-bold text-white mb-2 leading-snug">
+                Pergunta Relâmpago
+            </h2>
+
+            <p id="chal-question" class="text-slate-200 text-sm sm:text-base leading-relaxed mb-4">
+                Enunciado...
+            </p>
+
+            <div id="chal-options" class="flex flex-col gap-2.5 mb-4"></div>
+
+            <div id="chal-feedback" class="hidden rounded-2xl p-4 mb-4 text-sm leading-relaxed border">
+                <div id="chal-fb-head" class="font-bold text-base mb-1"></div>
+                <p id="chal-fb-text" class="text-slate-200 mb-2"></p>
+                <div id="chal-fb-ref" class="text-[11px] text-slate-400 italic border-t border-slate-700/70 pt-1.5"></div>
+            </div>
+
+            <button id="btn-chal-next" class="hidden w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold py-3.5 rounded-xl shadow-lg transition cursor-pointer">
+                Passar a Vez ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 2: GERADOR DO DISCO FÍSICO DE 50 CM (500 MM) PARA COLAR NA ROLETA -->
+    <div id="disc-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="modal-pop bg-slate-900 border-2 border-emerald-400/70 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl text-white max-h-[94vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🎯</span>
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-white">Disco Oficial de 50 cm (500 mm) para Colagem</h2>
+                        <p class="text-xs text-emerald-300">Arte vetorial em tamanho real 1:1 (50 × 50 cm) pronta para gráfica ou adesivo vinil</p>
+                    </div>
+                </div>
+                <button id="btn-close-disc" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center mb-4">
+                <!-- Pré-visualização do Disco -->
+                <div class="bg-white rounded-2xl p-3 flex flex-col items-center justify-center border-4 border-amber-400 shadow-inner">
+                    <div id="disc-preview-wrapper" class="w-full max-w-[260px] aspect-square"></div>
+                    <span class="text-[10px] font-bold text-slate-600 mt-1.5">Diâmetro externo: 50,0 cm • Furo central: 1,2 cm</span>
+                </div>
+
+                <!-- Especificações Técnicas de Impressão para Roleta de 50 cm -->
+                <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 text-xs space-y-2.5">
+                    <div class="font-display font-bold text-sm text-amber-300">📋 Como imprimir e colar na sua roleta de 50 cm:</div>
+                    <ul class="list-disc pl-4 space-y-1.5 text-slate-200 leading-relaxed">
+                        <li><strong>Tamanho exato do arquivo:</strong> O SVG/HTML abaixo já está configurado em <strong>500 mm × 500 mm (50 × 50 cm)</strong> em escala real 1:1.</li>
+                        <li><strong>Material recomendado na gráfica:</strong> Peça impressão em <strong>Adesivo Vinil Fosco</strong> (com recorte redondo ou quadrado para refilar com estilete) ou <strong>Papel Couché 250g</strong> colado com cola branca PVA / spray adesivo.</li>
+                        <li><strong>Dica para o pino central:</strong> O disco já possui uma marcação central de <strong>12 mm</strong> para encaixar perfeitamente no eixo da roleta.</li>
+                        <li><strong>Impressão caseira em 4 folhas A4:</strong> Caso imprima em casa, abra o arquivo baixado, pressione <strong>Ctrl + P</strong> e escolha a opção <em>"Pôster / Mosaico (2×2)"</em> no Adobe Reader para unir as 4 partes.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button id="btn-download-disc-svg" class="flex-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold py-3 px-4 rounded-xl shadow-lg transition cursor-pointer flex items-center justify-center gap-2 text-sm">
+                    <span>⬇️</span>
+                    <span>Baixar Disco 50cm (SVG Vetorial Gráfica)</span>
+                </button>
+                <button id="btn-download-disc-html" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold py-3 px-4 rounded-xl shadow-lg transition cursor-pointer flex items-center justify-center gap-2 text-sm">
+                    <span>🖨️</span>
+                    <span>Baixar Prancha 50×50cm para PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: QR CODE PARA ACESSO NO CELULAR -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="modal-pop bg-slate-900 border-2 border-amber-400/70 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-white">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-display text-xl font-bold">📱 QR Code — Gira Axé &amp; SUS</h2>
+                <button id="btn-close-qr" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div class="mb-3">
+                <label class="block text-xs font-semibold text-amber-300 mb-1">Link onde a Roleta 3D está hospedada:</label>
+                <input id="qr-url-input" type="url" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                <p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed bg-slate-800/80 border border-slate-700 rounded-lg p-2">
+                    <strong>Como gerar o link sem erro 404:</strong><br>
+                    1. Clique em <strong>"⬇️ Baixar Jogo (index.html)"</strong> no topo da tela.<br>
+                    2. Envie o arquivo <code>index.html</code> no site gratuito <strong>tiiny.host</strong> (arraste o arquivo e clique no botão azul <em>Launch</em> — ele cria o link na hora).<br>
+                    3. Cole o link criado aqui em cima e baixe o PNG do QR Code!
+                </p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 text-slate-900 flex flex-col items-center border-4 border-emerald-700 mb-4">
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-800">SEMULPATO • UFRB / CCS</div>
+                <div class="font-display text-sm font-bold mb-2">Gira Axé &amp; SUS — Roleta 3D</div>
+                <canvas id="qr-canvas" width="360" height="360" class="hidden"></canvas>
+                <img id="qr-img" alt="QR Code Roleta 3D" class="w-48 h-48 block rounded" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAYAAAB65WHVAAAQAElEQVR4Aezb7XIbxxEFUN+8/zs7KVuOKYnk9AKzs/NxUrFEAb0z3adZ9xfwnz/9jwABAgSmFPjPH/5HgAABAlMKCOgp16IpAgSaAgcUCOgDlmxEAgTWFBDQa+5N1wQIHCAgoA9YshFPFDDzDgICeoctmoEAgS0FBPSWazUUAQI7CAjoHbZohqsC6gksISCgl1iTJgkQOFFAQJ+4dTMTILCEgIBeYk1jm3QbAQJzCAjoOfagCwIECPwmIKB/I/ECAQIE5hAQ0Ff3oJ4AAQKDBAT0IGjXECBA4KqAgL4qpp4AAQKDBDoH9KCuXUOAAIEDBAT0AUs2IgECawoI6DX3pmsCBDoLzHicgJ5xK3oiQIDA/wQE9P8Q/J8AAQIzCgjoGbeiJwKzCejnEQEB/Qi7SwkQINAWENBtIxUECBB4REBAP8Lu0r0ETEPgHgEBfY+rUwkQIPC2gIB+m9ABBAgQuEdAQN/j6tR/BfxEgMCLAgL6RTiPESBA4G4BAX23sPMJECDwooCAfhGu12POIUCAwFcCAvorGa8TIEDgYQEB/fACXE+AAIGvBOYO6K+69joBAgQOEBDQByzZiAQIrCkgoNfcm64JEJhboEt3AroLo0MIECDQX0BA9zd1IgECBLoICOgujA4hQOCKgNqagICuOakiQIDAcAEBPZzchQQIEKgJCOiakyoC4wTcROCHgID+AeEvAgQIzCYgoGfbiH4IECDwQ0BA/4Dw1yoC+iRwjoCAPmfXJiVAYDEBAb3YwrRLgMA5AgJ6r12bhgCBjQS2COgkfyRn/jfydzFpG1f6SdrnJO2aXnf1Oidp95z0qVmx56TP7En7nIrPCjVbBPQK0HokQIDAVYGjAvoqjnoCBAg8KSCgn9R3NwECBL4RENDf4HiLAAECTwr8G9BPduFuAgQIEPhNQED/RuIFAgQIzCEgoOfYgy4IEHhdYNsnBfS2qzUYAQKrCxwT0H/++ecfq/3X65crmeuD/ZU9VGZP+syVtM+p9NyrpjJ7r5pePY88p9fsK5xzTECvsAw9ErhDwJnrCgjodXencwIENhcQ0Jsv2HgECKwrIKDX3Z3Oewg4g8DEAgJ64uVojQCBswUE9Nn7Nz0BAhMLCOiJl/N8azogQOBJAQH9pL67CRAg8I2AgP6Ak7S/sJD0qflw7e0/Vr5EUGmi1zlJ23BkP73mqvS8Yk3S3lfSp2ZFnzt7FtCv63qSAAECtwoI6Ft5HU6AAIHXBQT063aeJECAwK0CtwX0rV07nAABAgcICOgDlmxEAgTWFBDQa+5N1wQI3CYwz8ECep5d6IQAAQI/CQjonzj8gwABAvMICOh5dnFbJ0mfLxEk7XN6DVH58kgyrp9k3F2V2Xs5v3CORwYKCOiB2K4iQIDAFQEBfUVLLQECBAYKCOiB2K7aX8CEBHoKCOiems4iQIBARwEB3RHTUQQIEOgpIKB7ajrrewHvEiBwSUBAX+JSTIAAgXECAnqctZsIECBwSUBAX+K6s/i+s3t98WHFcyo9J+0voVTOqWwwad+VtGsqd6lZX0BAr79DExAgsKmAgN50scYiQGB9gVUCen1pExAgQOCigIC+CKacAAECowQE9Chp9xAgcKbAG1ML6DfwPEqAAIE7BQT0nbrOJkCAwBsCAvoNPI8SIPCugOe/ExDQH3QqX0boVfPh2tt/TMZ98SFp35W0a3qhJO27Kjvt1c/Iu0b2XJmrUtOr513OEdC7bNIcBAhsJyCgt1upgTYSMMrhAgL68F8A4xMgMK+AgJ53NzojQOBwAQF9+C/AyuPrncDuAgJ69w2bjwCBZQUE9LKr0zgBArsLCOhdN2wuAgSWFzgmoJP2FxaSuWpG/nZVvkSQtH0q5/SaK+nTT9I+p9Jz0uecyl29apJ2z8lcNb1mX+GcYwJ6hWXokQABAh8FDg3ojwR+JkCAwJwCAnrOveiKAAECfwhovwQECBCYVOCzgJ60VW0RIEDgLAEBfda+TUuAwEICAnqhZWmVAIGGwGZvC+jNFmocAgT2EdgioCtfjti1pvKrWJk9aX8ZoXJX0j6n0k/lrkpN0u6nck6lpjJX0u6nck6vfip3rVhT8VmhZouAXgFajwSeF9DBagICerWN6ZcAgWMEBPQxqzYoAQKrCQjo1Tam37sEnEtgOgEBPd1KNESAAIG/BQT03w7+JECAwHQCAnq6lczZkK4IEBgvIKDHm7uRAAECJYEtAjppf/g/maumsp1kXM+VfipfWKic06tmZD9JexeVuSo9J+27knZNpZ9kz3Mqs69Qs0VAPw6tAQIECNwgIKBvQHUkAQIEeggI6B6KziBAgMANAgMC+oauHUmAAIEDBAT0AUs2IgECawoI6DX3pmsCBAYIPH2FgH56A+4nQIDAFwIC+gsYLxMgQOBpgS0CuvLh/5HQlX6S9hcEKudUaiqzV85J+vSctM9J+tRU5qr4VGqSPj1X7qrUJO1+Kj7JF+d8eL1yTqXnyjlJu5/KXSvUbBHQK0DrkQABAlcFBPRVMfUECBAYJCCgB0G75jQB8xJ4X0BAv2/oBAIECNwiIKBvYXUoAQIE3hcQ0O8bOuG6gCcIECgICOgCkhICBAg8ISCgn1B3JwECBAoCWwR0MtcH15P3+vlnb0mfcyof/v/nzhF/j+wnGWdYmatSU9lBr3Nmu2vFfio9v1qzRUC/OrznCBAgMLOAgJ55O3ojQOBogfUC+uh1GZ4AgZMEBPRJ2zYrAQJLCQjopdalWQIEFha43LqAvkzmAQIECIwRENBjnN1CgACBywIC+jKZBwgQuEPAmb8LCOjfTd5+pfIlgl41SZ8vYlSGrvRcOSfp03Ovfio9V2qS9lxJu6bXXZVzKjVJu+ekXdPrrso5u9QI6F02aQ4CBLYTENDbrdRAWwoY6kgBAX3k2g1NgMAKAgJ6hS3pkQCBIwUE9JFr321o8xDYU0BA77lXUxEgsIGAgN5giUYgQGBPAQG9514/TuVnAgQWFRDQDy0uaX+wP2nXVL6skbTPSfrU9OLsNVeln153Vc7p1U/lrkpNr34q5yTt37FePVf6WaFGQK+wJT0SIHCkwPEBfeTWDU2AwBICAnqJNWmSAIETBQT0iVs3MwECSwh8H9BLjKBJAgQI7CkgoPfcq6kIENhAQEBvsEQjECDwm8AWLwjoLdZoCAIEdhQ4JqBHfgA+6fOB/F49n3xOZfakz75GBkTS7jkZV1NxrtRUDJP2XJVzVqg5JqBXWIYeCYwScM8aAgJ6jT3pkgCBAwUE9IFLNzIBAmsICOg19qTLkQLuIjCJgICeZBHaIECAwK8CAvpXEf8mQIDAJAICepJFrNOGTgkQGCUgoEdJu4cAAQIXBY4J6KT94fbKB+krNZUdJO1+kj41lX4qcyV9+kna51R6rtQk7bsqs892V6XnkTVJ2zlp11ScK3NVzlmh5piAHrQM1xAgQKCbgIDuRukgAgQI9BUQ0H09nUaAAIFuAkMDulvXDiJAgMABAgL6gCUbkQCBNQUE9Jp70zUBAkMFnrlMQD/j7lYCBAg0BQR0k0gBAQIEnhEQ0De49/ogfa9zkj5fEOhFNdtcyTifZNxdvfaVNHv+o7LTSk3SvqvXXCucI6BX2JIeCRA4UkBAH7l2QxMgsIKAgF5hS3pcWkDzBF4VENCvynmOAAECNwsI6JuBHU+AAIFXBQT0q3Ke6yPgFAIEvhQQ0F/SeIMAAQLPCgjoZ/3dToAAgS8FBPSXNJ+/kfT5IH3tQ/t97vp8kp9fTdp3VXr++dR7/1Xpp1dN0sen0k/SvquXbNK+q1fPSZ+7es2+wjkCeoUt6ZEAgSMFBPSRazc0AQIrCKwc0Cv46pEAAQIvCwjol+k8SIAAgXsFBPS9vk4nQIDA7wLFVwR0EUoZAQIERgsI6NHi7iNAgEBRQEAXoZQRIDBKwD3/CBwT0JUP2/+DMsvfu/actL+wkPSpqewyad9V2UXSPidp1/TqORl3V8WnMlelJukzV+Wup2uOCeinod1PgACBqwIC+qqYegLPCrj9IAEBfdCyjUqAwFoCAnqtfemWAIGDBAT0Qcs+YVQzEthJQEDvtE2zECCwlYCA3mqdhiFAYCcBAb3TNluzeJ8AgaUEBPSHdSXjPgCftO9K2jUjvyDwgeqtH0f2nLQN3xrm4sOV2VesucjwVnnF560LJnpYQE+0DK0QIEDgo4CA/r+GHwgQIDCXgICeax+6IUCAwP8FBPT/KfxAgACBuQSqAT1X17ohQIDAAQIC+oAlG5EAgTUFBPSae9M1AQJVgYXrBPTCy9M6AQJ7CwjoD/utfAC+UpO0vxxROadSk8x11wfOL39M2j1/+fCHNyo+lZoPR771Y+WupM/sybhzkj53jfR5a5ETPSygJ1qGVgiMF3DjzAICeubt6I0AgaMFBPTR6zc8AQIzCwjombejt6cF3E/gUQEB/Si/ywkQIPC1gID+2sY7BAgQeFRAQD/Kv/bluidA4F4BAX2vr9MJECDwsoCAvkiXtD+03+sD+Un7rovtf1metO+qzPXlBRffqNyVtHuuXLvrXUkfn4phpSbp00/S55xKz0/XCOi7NuBcAgQIvCkgoN8E9DgBAgTuEhDQd8k6lwABAm8KPBTQb3btcQIECBwgIKAPWLIRCRBYU0BAr7k3XRMg8JDAyGsF9EhtdxEgQOCCgIC+gKWUAAECIwW2COjKFw16ofa6q3JOr5qkzwf7kz7nVOaq7KvXOUl7rl53Veaq1FT66VVT6Sf5YfjN35Vz1PwssEVA/zySfxEgQGAPAQG9xx5NQYDAhgICesOlGmlWAX0RuCYgoK95qSZAgMAwAQE9jNpFBAgQuCYgoK95qb5PwMkECPwiIKB/AfFPAgQIzCIgoGfZhD4IECDwi8AWAZ20PySfrF2TfN7/L/t8/J/J530m117vNUjSvrfyhY6R/ax4V6+eK7uo1PTq5+lztgjopxHdT4AAgTsEBPQdqs4kQIBAB4E9AroDhCMIECAwm4CAnm0j+iFAgMAPAQH9A8JfBAgQeEDg2ysF9Lc83iRAgMBzAgL6OXs3EyBA4FsBAf0tjzcJEHhS4PS7jwnoyofbZ6vp9cvZa66R/VTuSs79EkrFp7L3yjmVmspdlZqkvdNKP7vUHBPQuyzMHAQInCMgoM/ZtUl3EzDP9gICevsVG5AAgVUFBPSqm9M3AQLbCwjo7Vd86oDmJrC+gIBef4cmIEBgUwEBvelijUWAwPoCAnr9Hb4ygWcIEFhAQEB/WFLS/pB80qfmw7W3/5is13MFpdcXH5I+PpV+KjWV2ZM+PSftcyr9VGqS9l29fCr9rFAjoFfYkh4JEDhSQEB/snYvESBAYAYBAT3DFvRAgACBTwQE9CcoXiJAgMAMAtcDeoau9UCAAIEDBAT0AUs2IgECawoI6DX3pmsCBK4LLPeEgF5uZRomQOAUAQF9yqYbc1a+INCrJml/YSHpU1PpuUFTfjtpdCY8JgAABFhJREFU91w+rFFYmWtkTdJn9qR9TtKuafAt87aAXmZVGiVwr4DT5xMQ0PPtREcECBD4S0BA/8XgDwIECMwnIKDn24mOZhTQE4EHBAT0A+iuJECAQEVAQFeU1BAgQOABAQH9APp+V5qIAIE7BAT0HarOJECAQAcBAd0BcYcjknEf/q98gaKXaTLXXMm4fpL2XUmfml77qpwz8ven0s+dNQL6Tt2/z/YnAQIEXhIQ0C+xeYgAAQL3Cwjo+43dQIAAgZcEHg/ol7r2EAECBA4QENAHLNmIBAisKSCg19ybrgkQeFzg/gYE9P3GbiBAgMBLAgL6JTYPESBA4H4BAf3BuPIB+F41H65d5sek/aWGyjBJn3Mqu6j0U6npdVevc0b2XLnrk5rfXho5+2+XL/qCgF50cdomQGB/AQG9/45NSIDAogICetHFaXttAd0TqAgI6IqSGgIECDwgIKAfQHclAQIEKgICuqKkZqyA2wgQ+EtAQP/F4A8CBAjMJyCg59uJjggQIPCXwDEBnbS/HJHMVfPXhn7744wXKl9qSNr7qpxTqUnadyXtmsr2Kv1UzpmtJmn77Dr7q7s4JqBfBfIcAQIEnhIQ0E/Ju5cAAQINgd0CujGutwkQILCOgIBeZ1c6JUDgMAEBfdjCjUuAwKQCn7QloD9B8RIBAgRmEBDQM2xBDwQIEPhEQEB/guIlAgRmEzizny0CuvLh9l1rKr+2I2fv1c/Ic3rdVXGu3DWyptLzyJqRs69w1xYBvQK0HgkQIHBVQEBfFVNPYD4BHW0qIKA3XayxCBBYX0BAr79DExAgsKmAgN50scb6V8BPBFYVENCrbk7fBAhsLyCgt1+xAQkQWFVAQK+6uV59O4cAgWkFBPS0q9EYAQKnCwjo038DzE+AwLQCAvrb1XiTAAECzwkI6Ofs3UyAAIFvBQT0tzzeJECAwHMC7wT0c127mQABAgcICOgDlmxEAgTWFBDQa+5N1wQIvCOwyLMCepFFaZMAgfMEBPR5OzcxAQKLCAjoRRalTQLjBNw0i4CAnmUT+iBAgMAvAgL6FxD/JECAwCwCAnqWTehjFQF9EhgmIKCHUbuIAAEC1wQE9DUv1QQIEBgmIKCHUZ9xkSkJEOgnIKD7WTqJAAECXQUEdFdOhxEgQKCfgIDuZ9k+SQUBAgQuCAjoC1hKCRAgMFJAQI/UdhcBAgQuCEwU0Be6VkqAAIEDBAT0AUs2IgECawoI6DX3pmsCBCYSuKsVAX2XrHMJECDwpoCAfhPQ4wQIELhLQEDfJetcAgT+FvDnywIC+mU6DxIgQOBeAQF9r6/TCRAg8LKAgH6ZzoMEegg4g8DXAgL6axvvECBA4FEBAf0ov8sJECDwtYCA/trGO88L6IDA0QIC+uj1G54AgZkFBPTM29EbAQJHCwjohdevdQIE9hYQ0Hvv13QECCwsIKAXXp7WCRDYW2DfgN57b6YjQOAAAQF9wJKNSIDAmgL/BQAA///M6exhAAAABklEQVQDAKsWdOTYl7A7AAAAAElFTkSuQmCC">
+                <div class="mt-2 bg-amber-400 text-slate-950 font-display font-bold text-xs px-3 py-1 rounded-full">
+                    Aponte a câmera e gire a roleta!
+                </div>
+            </div>
+            <button id="btn-download-qr" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-display font-bold py-3 rounded-xl shadow-lg cursor-pointer">
+                ⬇️ Baixar PNG do QR Code
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 4: SOBRE O PROJETO (UFRB / CCS) -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="modal-pop bg-slate-900 border-2 border-emerald-500/50 rounded-3xl max-w-lg w-full p-6 shadow-2xl text-white">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">SEMULPATO • UFRB / CCS</span>
+                <button id="btn-close-info" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <h2 class="font-display text-2xl font-bold mb-2">Gira Axé &amp; SUS: Roleta da Diversidade</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3">
+                Atividade interativa desenvolvida para o estande do <strong>SEMULPATO (UFRB/CCS)</strong>, baseada no trabalho <em>"Entre o sagrado e o cuidado: experiências de acolhimento e saúde da população LGBTQIAPN+ nos terreiros"</em> e na Cartilha da Defensoria Pública da Bahia (ESDEP, 2018).
+            </p>
+            <div class="bg-slate-800 rounded-xl p-3 text-xs text-slate-200 mb-4">
+                <strong>Autores:</strong> Cláudia Maria de Santiago, Carlos Eduardo Matos de Oliveira, Rodrigo de Jesus França e Tania Santiago (UFRB/CCS).
+            </div>
+            <button id="btn-start-close-info" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold py-3 rounded-xl cursor-pointer">
+                Voltar para a Roleta 3D
+            </button>
+        </div>
+    </div>
+
+<script>
+// ============================================================================
+// 1. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
+// ============================================================================
+const sfx = {
+    ctx: null,
+    muted: false,
+    init() {
+        if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, type, dur, vol = 0.14, delay = 0) {
+        if (this.muted) return;
+        try {
+            this.init();
+            if (!this.ctx) return;
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+            g.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+            g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+            o.connect(g);
+            g.connect(this.ctx.destination);
+            o.start(this.ctx.currentTime + delay);
+            o.stop(this.ctx.currentTime + delay + dur);
+        } catch (e) {}
+    },
+    tick(f = 420) { this.tone(f, 'triangle', 0.045, 0.11); },
+    win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'sine', 0.25, 0.18, i * 0.1));
+    },
+    lose() {
+        this.tone(210, 'sawtooth', 0.22, 0.12, 0);
+        this.tone(165, 'sawtooth', 0.28, 0.12, 0.14);
+    }
+};
+
+// ============================================================================
+// 2. OS 8 SETORES DA ROLETA (3D E DISCO FÍSICO DE 50 CM)
+// ============================================================================
+const WHEEL_SECTORS = [
+    { id: "raizes",     shortLabel: "Raízes: Axé & Orí",      discLine1: "RAÍZES:",       discLine2: "AXÉ & ORÍ",      icon: "🌿", color: "#059669", text: "#ffffff" },
+    { id: "nomesocial", shortLabel: "Nome Social (8.727/16)", discLine1: "NOME SOCIAL",   discLine2: "DEC. 8.727/16",  icon: "🪪", color: "#0284c7", text: "#ffffff" },
+    { id: "mito",       shortLabel: "Mito ou Verdade?",       discLine1: "MITO OU",       discLine2: "VERDADE?",       icon: "🔮", color: "#7e22ce", text: "#ffffff" },
+    { id: "copa",       shortLabel: "Copa: Cuidado Integral", discLine1: "COPA: CUIDADO", discLine2: "INTEGRAL",       icon: "🌳", color: "#15803d", text: "#ffffff" },
+    { id: "diversidade",shortLabel: "Diversidade (DPE/BA)",   discLine1: "DIVERSIDADE",   discLine2: "CARTILHA DPE",   icon: "🏳️‍⚧️", color: "#db2777", text: "#ffffff" },
+    { id: "tronco",     shortLabel: "Tronco: Barreiras",      discLine1: "TRONCO:",       discLine2: "BARREIRAS",      icon: "🪵", color: "#b45309", text: "#ffffff" },
+    { id: "formacao",   shortLabel: "Formação Contínua",      discLine1: "FORMAÇÃO",      discLine2: "SUS & AXÉ",      icon: "📚", color: "#0f766e", text: "#ffffff" },
+    { id: "ponte",      shortLabel: "Ponte SUS & Axé (+30)",  discLine1: "PONTE SUS",     discLine2: "& AXÉ (+30)",    icon: "🤝", color: "#f59e0b", text: "#0f172a" }
+];
+
+// ============================================================================
+// 3. BANCO DE PERGUNTAS E DESAFIOS POR EIXO
+// ============================================================================
+const SECTOR_CHALLENGES = {
+    raizes: [
+        {
+            title: "Cosmologia do Axé: Orixás e Orí",
+            question: "Na Árvore 'Terreiro e SUS: pontes para o cuidado integral', como a cosmologia afro-brasileira contribui para o acolhimento da população LGBTQIAPN+?",
+            options: [
+                "Ao reconhecer o Orí (essência individual) e a diversidade do panteão dos Orixás, questionando concepções ocidentais rígidas e binárias.",
+                "Ao exigir que todas as pessoas sigam padrões cisheteronormativos coloniais.",
+                "Ao substituir completamente o atendimento médico do SUS."
+            ],
+            correct: 0,
+            feedback: "A valorização do Orí e da pluralidade presente nos Orixás fundamenta o pertencimento e a dignidade nos terreiros.",
+            ref: "Fonte: Banner SEMULPATO UFRB/CCS — Lima Júnior (2024); Silva (2025)."
+        },
+        {
+            title: "Diálogo Territorial: APS e Terreiros",
+            question: "Qual é o objetivo central do diálogo entre a Atenção Primária à Saúde (APS) e as comunidades tradicionais de terreiro?",
+            options: [
+                "Enfrentar o estigma, construir confiança no cuidado e articular redes comunitárias de apoio sem transferir a responsabilidade do Estado.",
+                "Transferir a obrigação constitucional do SUS para as lideranças religiosas.",
+                "Restringir o acesso das comunidades de terreiro às Unidades Básicas de Saúde."
+            ],
+            correct: 0,
+            feedback: "Reconhecer os terreiros como redes comunitárias de apoio em diálogo permanente com a APS fortalece o cuidado integral.",
+            ref: "Fonte: Banner SEMULPATO UFRB/CCS — Santiago et al. (2026)."
+        }
+    ],
+    nomesocial: [
+        {
+            title: "Decreto nº 8.727/2016 — Uso do Nome Social",
+            question: "Qual atitude garante o cumprimento do direito ao Nome Social na recepção e nos atendimentos do SUS?",
+            options: [
+                "Perguntar 'Como você gostaria que lhe chamasse?' e utilizar o Nome Social em todos os registros e chamadas.",
+                "Exigir cirurgia de redesignação genital antes de registrar o Nome Social.",
+                "Chamar a pessoa apenas pelo nome civil de nascimento."
+            ],
+            correct: 0,
+            feedback: "O Decreto nº 8.727/2016 assegura o reconhecimento da identidade de gênero e o uso do Nome Social na administração pública.",
+            ref: "Fonte: Decreto nº 8.727/2016 e Cartilha DPE/BA (ESDEP, 2018, p. 13)."
+        },
+        {
+            title: "Artigo Correto para Pessoas Travestis",
+            question: "Segundo a Cartilha da Defensoria Pública da Bahia (ESDEP, 2018), qual artigo deve ser sempre utilizado ao se referir a uma pessoa travesti?",
+            options: [
+                "Sempre o artigo feminino 'a' ('a travesti').",
+                "Sempre o artigo masculino 'o'.",
+                "Depende do nome que consta no documento antigo."
+            ],
+            correct: 0,
+            feedback: "Independentemente da forma como se reconhecem, pessoas travestis são identificadas com o artigo feminino 'a' ('a travesti').",
+            ref: "Fonte: Cartilha 'Entendendo a diversidade sexual' (DPE/BA - ESDEP, 2018, p. 12)."
+        }
+    ],
+    mito: [
+        {
+            title: "Mito ou Verdade: 'Opção Sexual'",
+            question: "MITO ou VERDADE: A expressão 'opção sexual' é adequada para descrever a atração afetiva e sexual de uma pessoa?",
+            options: [
+                "MITO — Não se usa 'opção sexual', pois orientação sexual não é uma escolha.",
+                "VERDADE — Toda orientação sexual é uma escolha voluntária."
+            ],
+            correct: 0,
+            feedback: "É MITO! Conforme orienta a DPE/BA (2018), orientação sexual diz respeito à direção da atração afetiva/sexual e não é uma opção.",
+            ref: "Fonte: Cartilha 'Entendendo a diversidade sexual' (DPE/BA - ESDEP, 2018, p. 8)."
+        },
+        {
+            title: "Mito ou Verdade: CID-11 e Despatologização",
+            question: "MITO ou VERDADE: A transexualidade foi retirada da lista de doenças mentais pela OMS na CID-11 (2018), e a homossexualidade já não é considerada doença desde 1990?",
+            options: [
+                "VERDADE — Nenhuma das duas constitui doença, distúrbio ou perversão.",
+                "MITO — Ambas continuam classificadas como doenças psiquiátricas."
+            ],
+            correct: 0,
+            feedback: "É VERDADE! Por isso também não se usa o sufixo '-ismo' ('homossexualismo'), que denota patologia.",
+            ref: "Fonte: Cartilha 'Entendendo a diversidade sexual' (DPE/BA - ESDEP, 2018, p. 8)."
+        }
+    ],
+    copa: [
+        {
+            title: "Copa da Árvore: Fins do Cuidado Integral",
+            question: "Na Figura 1 do trabalho do SEMULPATO (UFRB/CCS), quais são os três resultados que formam a 'Copa: fins' quando o cuidado integral é garantido?",
+            options: [
+                "Saúde promovida (menos fragilidade), Vínculo com o SUS (confiança no cuidado) e Pertencimento (acolhimento no axé).",
+                "Afastamento do SUS, adoecimento e exclusão religiosa.",
+                "Normas binárias, transfobia e desinformação."
+            ],
+            correct: 0,
+            feedback: "Quando as raízes (Cosmologia do Axé, Diálogo APS e Formação) nutrem o tronco, florescem saúde, vínculo e pertencimento!",
+            ref: "Fonte: Figura 1 — Árvore 'Terreiro e SUS: pontes para o cuidado integral' (UFRB/CCS)."
+        }
+    ],
+    diversidade: [
+        {
+            title: "Identidade de Gênero vs. Orientação Sexual",
+            question: "Qual é a diferença entre Identidade de Gênero e Orientação Sexual segundo a Cartilha da DPE/BA?",
+            options: [
+                "Identidade de gênero é como a pessoa se enxerga e se identifica; orientação sexual é por quem ela sente atração afetiva/sexual.",
+                "São exatamente sinônimos.",
+                "Ambas são determinadas exclusivamente pelos cromossomos."
+            ],
+            correct: 0,
+            feedback: "Por serem dimensões distintas, pessoas transgêneras e travestis podem ser heterossexuais, homossexuais, bissexuais ou assexuais.",
+            ref: "Fonte: Cartilha 'Entendendo a diversidade sexual' (DPE/BA - ESDEP, 2018, p. 6 e 10)."
+        },
+        {
+            title: "Pessoas Intersexo",
+            question: "Como a cartilha da Defensoria Pública da Bahia define o termo 'Intersexual'?",
+            options: [
+                "Indivíduo que nasce com variação de caracteres sexuais (cromossomos, gônadas e/ou genitais) que fogem à distinção binária estrita.",
+                "Pessoa que realiza apresentação artística como Drag Queen ou Drag King.",
+                "Sinônimo de pessoa cisgênero."
+            ],
+            correct: 0,
+            feedback: "Pessoas intersexo apresentam variações biológicas naturais nos caracteres sexuais.",
+            ref: "Fonte: Cartilha 'Entendendo a diversidade sexual' (DPE/BA - ESDEP, 2018, p. 7 e 16)."
+        }
+    ],
+    tronco: [
+        {
+            title: "Superando as Causas do Problema",
+            question: "Na árvore-problema do SEMULPATO/UFRB, quais fatores estão nas raízes do 'Cuidado integral limitado no SUS e nos terreiros'?",
+            options: [
+                "Normas binárias (herança colonial), Transfobia (estigma social) e Desinformação (falta de formação).",
+                "Excesso de formação profissional e acolhimento universal.",
+                "Uso obrigatório do Nome Social em todos os municípios."
+            ],
+            correct: 0,
+            feedback: "Identificar essas três raízes permite agir diretamente sobre elas por meio de educação permanente e diálogo intersetorial.",
+            ref: "Fonte: Banner SEMULPATO UFRB/CCS — Correa et al. (2025); Melo et al. (2024)."
+        }
+    ],
+    formacao: [
+        {
+            title: "Educação Permanente em Saúde e Diversidade",
+            question: "O que a revisão de 16 estudos (Correa et al., 2025) apontou como principal entrave na implementação da Política Nacional de Saúde Integral LGBT?",
+            options: [
+                "Desconhecimento da política por profissionais, formação insuficiente e desrespeito ao Nome Social.",
+                "Excesso de recursos financeiros exclusivos para a população trans.",
+                "Falta de interesse dos usuários em cuidar da própria saúde."
+            ],
+            correct: 0,
+            feedback: "Por isso a formação contínua de profissionais do SUS e lideranças de terreiro é indispensável!",
+            ref: "Fonte: Banner SEMULPATO UFRB/CCS — Correa et al. (2025)."
+        }
+    ],
+    ponte: [
+        {
+            title: "🤝 Bônus Ponte SUS & Axé (+30 pontos!)",
+            question: "Vocês conquistaram a casa especial 'Ponte SUS & Axé'! Qual compromisso fortalece essa aliança no Recôncavo Baiano?",
+            options: [
+                "Escutar pessoas LGBTQIAPN+ de axé, respeitar o Nome Social e integrar a Atenção Primária às redes comunitárias de terreiro.",
+                "Manter os serviços de saúde distantes das comunidades tradicionais.",
+                "Ignorar as especificidades de gênero e sexualidade no acolhimento."
+            ],
+            correct: 0,
+            feedback: "Parabéns! A equipe recebeu +30 pontos por promover equidade, respeito e cuidado integral!",
+            ref: "Fonte: Conclusão — Santiago et al. (SEMULPATO UFRB/CCS, 2026)."
+        }
+    ]
+};
+
+// ============================================================================
+// 4. CENA 3D DA ROLETA (THREE.JS)
+// ============================================================================
+let scene, camera, renderer, wheelMesh, pointerMesh;
+let isSpinning = false;
+let currentAngle = 0;
+let angularVelocity = 0;
+let lastSectorIdx = -1;
+
+const teams = [
+    { name: "Equipe SUS", score: 0 },
+    { name: "Equipe Axé", score: 0 }
+];
+let activeTeam = 0;
+
+function createWheelTexture() {
+    const size = 1024;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const cx = size / 2;
+    const cy = size / 2;
+    const r = size / 2 - 18;
+    const n = WHEEL_SECTORS.length;
+    const arc = (Math.PI * 2) / n;
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+    ctx.fill();
+
+    WHEEL_SECTORS.forEach((sec, i) => {
+        const start = i * arc - Math.PI / 2;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = sec.color;
+        ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.fillStyle = sec.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.font = '44px sans-serif';
+        ctx.fillText(sec.icon, r * 0.78, 0);
+
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText(sec.discLine1, r * 0.52, -13);
+        ctx.fillText(sec.discLine2, r * 0.52, 15);
+        ctx.restore();
+    });
+
+    // Centro da roleta
+    ctx.beginPath();
+    ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.stroke();
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 22px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GIRA AXÉ', cx, cy - 10);
+    ctx.fillStyle = '#34d399';
+    ctx.fillText('& SUS', cx, cy + 18);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+}
+
+function initThree() {
+    const container = document.getElementById('canvas-container');
+    if (!container) return;
+    container.innerHTML = '';
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1320);
+
+    camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 12.5, 9.5);
+    camera.lookAt(0, 0, 0.4);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.9));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+    dir.position.set(6, 16, 8);
+    dir.castShadow = true;
+    scene.add(dir);
+
+    // Base da mesa
+    const ped = new THREE.Mesh(
+        new THREE.CylinderGeometry(5.6, 6.1, 0.6, 48),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+    );
+    ped.position.y = -0.5;
+    ped.receiveShadow = true;
+    scene.add(ped);
+
+    // Disco giratório da roleta
+    const wheelTex = createWheelTexture();
+    const topMat = new THREE.MeshStandardMaterial({ map: wheelTex, roughness: 0.35 });
+    const sideMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.3 });
+    wheelMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(5.1, 5.1, 0.36, 64),
+        [sideMat, topMat, sideMat]
+    );
+    wheelMesh.castShadow = true;
+    wheelMesh.receiveShadow = true;
+
+    // Pinos metálicos nas divisórias dos 8 setores
+    const n = WHEEL_SECTORS.length;
+    for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const pin = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.08, 0.08, 0.45, 12),
+            new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.6, roughness: 0.2 })
+        );
+        pin.position.set(Math.cos(a) * 4.75, 0.28, Math.sin(a) * 4.75);
+        wheelMesh.add(pin);
+    }
+
+    // Calota central 3D
+    const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.75, 0.45, 24),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.4, roughness: 0.25 })
+    );
+    cap.position.y = 0.25;
+    wheelMesh.add(cap);
+
+    scene.add(wheelMesh);
+
+    // Ponteiro indicador fixo no topo (-Z)
+    const pGroup = new THREE.Group();
+    const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.36, 1.05, 16),
+        new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.35 })
+    );
+    cone.rotation.x = Math.PI / 2;
+    cone.position.z = 0.35;
+    pGroup.add(cone);
+    pGroup.position.set(0, 0.55, -5.35);
+    scene.add(pGroup);
+    pointerMesh = pGroup;
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+}
+
+function getSectorUnderPointer(angleY) {
+    const n = WHEEL_SECTORS.length;
+    const arc = (Math.PI * 2) / n;
+    // O ponteiro está em -Z (ângulo -PI/2 na textura), compensando a rotação Y do cilindro
+    let norm = ((-angleY) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    return Math.floor(norm / arc) % n;
+}
+
+function spinWheel() {
+    if (isSpinning) return;
+    sfx.init();
+    isSpinning = true;
+    const btn = document.getElementById('btn-spin');
+    btn.disabled = true;
+    btn.classList.remove('btn-spin-active');
+
+    angularVelocity = 0.28 + Math.random() * 0.16;
+    document.getElementById('status-banner').innerHTML =
+        `🎡 Girando para <strong>${teams[activeTeam].name}</strong>...`;
+}
+
+// ============================================================================
+// 5. MODAL DE DESAFIO E PLACAR
+// ============================================================================
+function updateTeamHUD() {
+    teams.forEach((t, idx) => {
+        document.getElementById(`team-pts-${idx}`).textContent = t.score;
+        const card = document.getElementById(`team-card-${idx}`);
+        const badge = document.getElementById(`team-badge-${idx}`);
+        const borderCol = idx === 0 ? 'border-sky-400' : 'border-amber-400';
+
+        if (activeTeam === idx) {
+            card.classList.remove('border-slate-700', 'opacity-80');
+            card.classList.add(borderCol);
+            badge.classList.remove('hidden');
+        } else {
+            card.classList.remove('border-sky-400', 'border-amber-400');
+            card.classList.add('border-slate-700', 'opacity-80');
+            badge.classList.add('hidden');
+        }
+    });
+
+    const btn = document.getElementById('btn-spin');
+    btn.disabled = isSpinning;
+    if (!isSpinning) {
+        btn.classList.add('btn-spin-active');
+        document.getElementById('btn-spin-text').textContent = `Girar Roleta 3D (${teams[activeTeam].name})`;
+    }
+}
+
+function openSectorModal(sector) {
+    const bank = SECTOR_CHALLENGES[sector.id] || SECTOR_CHALLENGES.raizes;
+    const chal = bank[Math.floor(Math.random() * bank.length)];
+    const ptsReward = sector.id === 'ponte' ? 30 : 20;
+
+    document.getElementById('chal-bar').style.backgroundColor = sector.color;
+    document.getElementById('chal-sector').textContent = `${sector.icon} ${sector.shortLabel}`;
+    document.getElementById('chal-pts-tag').textContent = `+${ptsReward} pontos`;
+    document.getElementById('chal-title').textContent = chal.title;
+    document.getElementById('chal-question').textContent = chal.question;
+
+    const optsEl = document.getElementById('chal-options');
+    const fbEl = document.getElementById('chal-feedback');
+    const nextBtn = document.getElementById('btn-chal-next');
+
+    optsEl.innerHTML = '';
+    fbEl.classList.add('hidden');
+    nextBtn.classList.add('hidden');
+
+    chal.options.forEach((optText, idx) => {
+        const b = document.createElement('button');
+        b.className = "w-full text-left bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl p-3.5 text-sm font-medium text-slate-100 transition cursor-pointer flex items-start gap-2.5";
+        b.innerHTML = `<span class="w-6 h-6 rounded-lg bg-slate-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span><span>${optText}</span>`;
+        b.onclick = () => {
+            Array.from(optsEl.children).forEach((child, i) => {
+                child.disabled = true;
+                child.classList.remove('hover:bg-slate-700', 'cursor-pointer');
+                if (i === chal.correct) child.classList.add('bg-emerald-600/40', 'border-emerald-400');
+                else if (i === idx) child.classList.add('bg-rose-600/40', 'border-rose-400');
+                else child.classList.add('opacity-50');
+            });
+
+            const ok = idx === chal.correct;
+            fbEl.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500/50', 'bg-rose-950/80', 'border-rose-500/50');
+            if (ok) {
+                sfx.win();
+                teams[activeTeam].score += ptsReward;
+                fbEl.classList.add('bg-emerald-950/80', 'border-emerald-500/50');
+                document.getElementById('chal-fb-head').textContent = `✅ Excelente! +${ptsReward} pontos para ${teams[activeTeam].name}!`;
+                document.getElementById('chal-fb-head').className = "font-bold text-base mb-1 text-emerald-400";
+            } else {
+                sfx.lose();
+                fbEl.classList.add('bg-rose-950/80', 'border-rose-500/50');
+                document.getElementById('chal-fb-head').textContent = "❌ Veja a fundamentação do SEMULPATO / DPE-BA:";
+                document.getElementById('chal-fb-head').className = "font-bold text-base mb-1 text-rose-400";
+            }
+
+            document.getElementById('chal-fb-text').textContent = chal.feedback;
+            document.getElementById('chal-fb-ref').textContent = chal.ref;
+            updateTeamHUD();
+            nextBtn.classList.remove('hidden');
+        };
+        optsEl.appendChild(b);
+    });
+
+    nextBtn.onclick = () => {
+        document.getElementById('challenge-modal').classList.add('hidden');
+        activeTeam = (activeTeam + 1) % teams.length;
+        isSpinning = false;
+        updateTeamHUD();
+        document.getElementById('status-banner').innerHTML =
+            `Vez de <strong>${teams[activeTeam].name}</strong>! Clique em <strong>Girar Roleta 3D</strong>.`;
+    };
+
+    document.getElementById('challenge-modal').classList.remove('hidden');
+}
+
+// ============================================================================
+// 6. GERADOR VETORIAL DO DISCO DE 50 CM (500 MM × 500 MM) PARA COLAGEM
+// ============================================================================
+function build50cmDiscSVGString() {
+    const cx = 250, cy = 250, r = 244;
+    const n = WHEEL_SECTORS.length;
+    const arc = (Math.PI * 2) / n;
+    let slices = '';
+
+    WHEEL_SECTORS.forEach((sec, i) => {
+        const a0 = i * arc - Math.PI / 2;
+        const a1 = a0 + arc;
+        const x1 = cx + r * Math.cos(a0);
+        const y1 = cy + r * Math.sin(a0);
+        const x2 = cx + r * Math.cos(a1);
+        const y2 = cy + r * Math.sin(a1);
+        const midDeg = ((a0 + arc / 2) * 180) / Math.PI;
+
+        slices += `
+            <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+                  fill="${sec.color}" stroke="#ffffff" stroke-width="2.2"/>
+            <g transform="translate(${cx}, ${cy}) rotate(${midDeg.toFixed(2)})">
+                <text x="192" y="4" text-anchor="middle" font-size="24">${sec.icon}</text>
+                <text x="126" y="-6" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="11.5" fill="${sec.text}">${sec.discLine1}</text>
+                <text x="126" y="9" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="11.5" fill="${sec.text}">${sec.discLine2}</text>
+            </g>
+        `;
+    });
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="500mm" height="500mm" viewBox="0 0 500 500">
+        <rect x="0" y="0" width="500" height="500" fill="#ffffff"/>
+        <circle cx="250" cy="250" r="248" fill="none" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="4 3"/>
+        ${slices}
+        <circle cx="250" cy="250" r="46" fill="#0f172a" stroke="#fbbf24" stroke-width="3"/>
+        <text x="250" y="236" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="9.5" fill="#fbbf24">GIRA AXÉ &amp; SUS</text>
+        <text x="250" y="272" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="7" fill="#6ee7b7">SEMULPATO • UFRB/CCS</text>
+        <circle cx="250" cy="250" r="6" fill="#ffffff" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+    </svg>`;
+}
+
+function download50cmSVG() {
+    const svg = build50cmDiscSVGString();
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Disco_Roleta_50cm_500mm_Gira_Axe_SUS_SEMULPATO_UFRB.svg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function download50cmPrintableHTML() {
+    const svg = build50cmDiscSVGString();
+    const doc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Disco 50x50cm — Gira Axé & SUS</title>
+    <style>@page{size:510mm 510mm;margin:5mm;}body{margin:0;display:flex;align-items:center;justify-content:center;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style>
+    </head><body>${svg}</body></html>`;
+    const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Prancha_50x50cm_Roleta_Gira_Axe_SUS_UFRB.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ============================================================================
+// 7. GERADOR NATIVO DE QR CODE (ISO/IEC 18004 VALIDADO PARA LEITURA EM CELULAR)
+// ============================================================================
+const SimpleQR = (() => {
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+    const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+
+    function rsEncode(data, ecLen) {
+        let g = new Uint8Array([1]);
+        for (let i = 0; i < ecLen; i++) {
+            const next = new Uint8Array(g.length + 1);
+            for (let j = 0; j < g.length; j++) {
+                next[j] ^= g[j];
+                next[j + 1] ^= mul(g[j], EXP[i]);
+            }
+            g = next;
+        }
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+            const c = res[i];
+            if (c) {
+                for (let j = 0; j < g.length; j++) {
+                    res[i + j] ^= mul(g[j], c);
+                }
+            }
+        }
+        return res.slice(data.length);
+    }
+
+    // Tabela oficial ISO/IEC 18004 (Nível L): [versão, totalDataCW, ecCWPerBlock, numBlocks, alignCenters]
+    const VERS = [
+        [1,  19,  7, 1, []],
+        [2,  34, 10, 1, [6, 18]],
+        [3,  55, 15, 1, [6, 22]],
+        [4,  80, 20, 1, [6, 26]],
+        [5, 108, 26, 1, [6, 30]],
+        [6, 136, 18, 2, [6, 34]],
+        [7, 156, 20, 2, [6, 22, 38]],
+        [8, 194, 24, 2, [6, 24, 42]],
+        [9, 232, 30, 2, [6, 26, 46]],
+        [10,274, 18, 4, [6, 28, 50]]
+    ];
+
+    // Avaliação de penalidade ISO/IEC 18004 para escolher a melhor máscara automaticamente
+    function scoreMask(grid, size) {
+        let penalty = 0;
+        // Regra 1: 5+ módulos consecutivos da mesma cor
+        for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+                if (grid[r][c] === grid[r][c - 1]) {
+                    run++;
+                    if (run === 5) penalty += 3;
+                    else if (run > 5) penalty += 1;
+                } else run = 1;
+            }
+        }
+        for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+                if (grid[r][c] === grid[r - 1][c]) {
+                    run++;
+                    if (run === 5) penalty += 3;
+                    else if (run > 5) penalty += 1;
+                } else run = 1;
+            }
+        }
+        // Regra 2: Blocos 2x2 da mesma cor
+        for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+                const v = grid[r][c];
+                if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) {
+                    penalty += 3;
+                }
+            }
+        }
+        return penalty;
+    }
+
+    function computeFormatBits(maskPattern) {
+        // ECC Level L = 01 (2 bits) + maskPattern (3 bits)
+        const data = (0b01 << 3) | (maskPattern & 0b111);
+        let rem = data << 10;
+        const gen = 0b10100110111;
+        for (let i = 4; i >= 0; i--) {
+            if ((rem >> (i + 10)) & 1) rem ^= (gen << i);
+        }
+        return ((data << 10) | rem) ^ 0b101010000010010;
+    }
+
+    function draw(canvas, text) {
+        const cleanText = String(text || "https://ufrb.edu.br/semulpato-roleta").trim().slice(0, 240);
+        const bytes = new TextEncoder().encode(cleanText);
+        const v = VERS.find(item => {
+            const lenBits = item[0] <= 9 ? 8 : 16;
+            return (4 + lenBits + bytes.length * 8) <= item[1] * 8;
+        }) || VERS[VERS.length - 1];
+
+        const [ver, totalDataCW, ecCWPerBlock, numBlocks, align] = v;
+        const size = ver * 4 + 17;
+        const lenBits = ver <= 9 ? 8 : 16;
+
+        // Codificação Byte Mode (0100)
+        const bits = [];
+        const push = (val, n) => {
+            for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        push(0b0100, 4);
+        const maxPayload = Math.floor((totalDataCW * 8 - 4 - lenBits) / 8);
+        const payload = bytes.slice(0, maxPayload);
+        push(payload.length, lenBits);
+        payload.forEach(b => push(b, 8));
+        push(0, Math.min(4, totalDataCW * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dcw = new Uint8Array(totalDataCW);
+        for (let i = 0; i < bits.length / 8; i++) {
+            let b = 0;
+            for (let k = 0; k < 8; k++) b = (b << 1) | bits[i * 8 + k];
+            dcw[i] = b;
+        }
+        for (let i = bits.length / 8, p = 0; i < totalDataCW; i++, p++) {
+            dcw[i] = p % 2 ? 0x11 : 0xec;
+        }
+
+        // Divisão em blocos e intercalação ISO/IEC 18004
+        const baseLen = Math.floor(totalDataCW / numBlocks);
+        const extra = totalDataCW % numBlocks;
+        const dBlocks = [], eBlocks = [];
+        let off = 0;
+        for (let b = 0; b < numBlocks; b++) {
+            const bLen = baseLen + (b >= numBlocks - extra ? 1 : 0);
+            const slice = dcw.slice(off, off + bLen);
+            off += bLen;
+            dBlocks.push(slice);
+            eBlocks.push(rsEncode(slice, ecCWPerBlock));
+        }
+
+        const all = [];
+        const maxBLen = baseLen + (extra > 0 ? 1 : 0);
+        for (let i = 0; i < maxBLen; i++) {
+            for (let b = 0; b < numBlocks; b++) {
+                if (i < dBlocks[b].length) all.push(dBlocks[b][i]);
+            }
+        }
+        for (let i = 0; i < ecCWPerBlock; i++) {
+            for (let b = 0; b < numBlocks; b++) all.push(eBlocks[b][i]);
+        }
+
+        const baseGrid = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const fn = Array.from({ length: size }, () => new Uint8Array(size));
+        const setF = (r, c, val) => {
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+                baseGrid[r][c] = val ? 1 : 0;
+                fn[r][c] = 1;
+            }
+        };
+
+        // Finder Patterns (3 cantos) + separadores brancos
+        const finder = (r0, c0) => {
+            for (let dr = -1; dr <= 7; dr++) {
+                for (let dc = -1; dc <= 7; dc++) {
+                    const ok = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+                        (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                    setF(r0 + dr, c0 + dc, ok);
+                }
+            }
+        };
+        finder(0, 0);
+        finder(0, size - 7);
+        finder(size - 7, 0);
+
+        // Alignment Patterns
+        if (align.length > 0) {
+            for (const r of align) {
+                for (const c of align) {
+                    if (fn[r][c]) continue;
+                    for (let dr = -2; dr <= 2; dr++) {
+                        for (let dc = -2; dc <= 2; dc++) {
+                            setF(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (!dr && !dc));
+                        }
+                    }
+                }
+            }
+        }
+
+        // Timing Patterns
+        for (let i = 8; i < size - 8; i++) {
+            setF(6, i, i % 2 === 0);
+            setF(i, 6, i % 2 === 0);
+        }
+
+        // Reserva Format Info + Dark Module obrigatório (4*ver + 9, 8)
+        for (let i = 0; i < 9; i++) if (i !== 6) { setF(8, i, 0); setF(i, 8, 0); }
+        for (let i = 0; i < 8; i++) { setF(8, size - 1 - i, 0); setF(size - 1 - i, 8, 0); }
+        setF(size - 8, 8, 1);
+
+        // Version Information (Versão >= 7) — BCH(18,6)
+        if (ver >= 7) {
+            let vBits = ver << 12;
+            let rem = vBits;
+            for (let i = 5; i >= 0; i--) {
+                if ((rem >> (i + 12)) & 1) rem ^= (0x1f25 << i);
+            }
+            const verWord = vBits | rem;
+            for (let i = 0; i < 18; i++) {
+                const bit = (verWord >> i) & 1;
+                const r = Math.floor(i / 3);
+                const c = size - 11 + (i % 3);
+                setF(r, c, bit);
+                setF(c, r, bit);
+            }
+        }
+
+        // Testa as 8 máscaras oficiais ISO/IEC 18004 e escolhe a de menor penalidade
+        const maskFns = [
+            (r, c) => (r + c) % 2 === 0,
+            (r, c) => r % 2 === 0,
+            (r, c) => c % 3 === 0,
+            (r, c) => (r + c) % 3 === 0,
+            (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+            (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+            (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+            (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+        ];
+
+        const stream = [];
+        all.forEach(cw => { for (let b = 7; b >= 0; b--) stream.push((cw >> b) & 1); });
+
+        // Coordenadas oficiais dos 15 bits de formato (MSB bit 14 -> LSB bit 0)
+        const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+        const c2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+
+        let bestGrid = null;
+        let bestScore = Infinity;
+
+        for (let m = 0; m < 8; m++) {
+            const g = baseGrid.map(row => Int8Array.from(row));
+            let bi = 0, up = true;
+            for (let rCol = size - 1; rCol >= 1; rCol -= 2) {
+                if (rCol === 6) rCol = 5;
+                for (let vRow = 0; vRow < size; vRow++) {
+                    const r = up ? size - 1 - vRow : vRow;
+                    for (let dx = 0; dx < 2; dx++) {
+                        const c = rCol - dx;
+                        if (!fn[r][c]) {
+                            const rawBit = bi < stream.length ? stream[bi++] : 0;
+                            g[r][c] = rawBit ^ (maskFns[m](r, c) ? 1 : 0);
+                        }
+                    }
+                }
+                up = !up;
+            }
+
+            // Insere os 15 format bits (MSB = bit 14 em c1[0]/c2[0], LSB = bit 0 em c1[14]/c2[14])
+            const fmt = computeFormatBits(m);
+            for (let i = 0; i < 15; i++) {
+                const bit = (fmt >> (14 - i)) & 1;
+                g[c1[i][0]][c1[i][1]] = bit;
+                g[c2[i][0]][c2[i][1]] = bit;
+            }
+
+            const sc = scoreMask(g, size);
+            if (sc < bestScore) {
+                bestScore = sc;
+                bestGrid = g;
+            }
+        }
+
+        // Renderiza em alta definição no canvas (360x360) com quiet zone de 4 módulos
+        const renderSize = 360;
+        canvas.width = renderSize;
+        canvas.height = renderSize;
+        const q = 4;
+        const tot = size + q * 2;
+        const cell = Math.floor(renderSize / tot);
+        const offset = Math.floor((renderSize - cell * tot) / 2);
+        const ctx = canvas.getContext('2d');
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, renderSize, renderSize);
+
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (bestGrid[r][c] === 1) {
+                    ctx.fillRect(offset + (c + q) * cell, offset + (r + q) * cell, cell, cell);
+                }
+            }
+        }
+    }
+    return { draw };
+})();
+
+function refreshQR() {
+    const inp = document.getElementById('qr-url-input');
+    const url = inp.value.trim() || "https://ufrb.edu.br/semulpato-roleta";
+    const c = document.getElementById('qr-canvas');
+    SimpleQR.draw(c, url);
+    document.getElementById('qr-img').src = c.toDataURL('image/png');
+}
+
+// ============================================================================
+// 8. LOOP DE ANIMAÇÃO E EVENTOS
+// ============================================================================
+function animate() {
+    requestAnimationFrame(animate);
+    if (isSpinning && angularVelocity > 0) {
+        currentAngle += angularVelocity;
+        angularVelocity *= 0.985;
+        wheelMesh.rotation.y = currentAngle;
+
+        const secIdx = getSectorUnderPointer(currentAngle);
+        if (secIdx !== lastSectorIdx) {
+            lastSectorIdx = secIdx;
+            sfx.tick(380 + secIdx * 25);
+            if (pointerMesh) pointerMesh.rotation.y = 0.22;
+        }
+        if (pointerMesh) pointerMesh.rotation.y *= 0.82;
+
+        if (angularVelocity < 0.0025) {
+            angularVelocity = 0;
+            const landed = WHEEL_SECTORS[getSectorUnderPointer(currentAngle)];
+            document.getElementById('status-banner').innerHTML = `🎯 Eixo sorteado: <strong>${landed.shortLabel}</strong>!`;
+            setTimeout(() => openSectorModal(landed), 450);
+        }
+    }
+    renderer.render(scene, camera);
+}
+
+// Eventos
+document.getElementById('btn-download-game').addEventListener('click', () => {
+    const clone = document.documentElement.cloneNode(true);
+    const clonedCanvasContainer = clone.querySelector('#canvas-container');
+    if (clonedCanvasContainer) clonedCanvasContainer.innerHTML = '';
+    const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+document.getElementById('btn-spin').addEventListener('click', spinWheel);
+document.getElementById('btn-sound').addEventListener('click', (e) => {
+    sfx.muted = !sfx.muted;
+    e.currentTarget.textContent = sfx.muted ? '🔇' : '🔊';
+});
+
+document.getElementById('btn-disc-50cm').addEventListener('click', () => {
+    const wrap = document.getElementById('disc-preview-wrapper');
+    wrap.innerHTML = build50cmDiscSVGString().replace('width="500mm" height="500mm"', 'width="100%" height="100%"');
+    document.getElementById('disc-modal').classList.remove('hidden');
+});
+document.getElementById('btn-close-disc').addEventListener('click', () => document.getElementById('disc-modal').classList.add('hidden'));
+document.getElementById('btn-download-disc-svg').addEventListener('click', download50cmSVG);
+document.getElementById('btn-download-disc-html').addEventListener('click', download50cmPrintableHTML);
+
+document.getElementById('btn-qr').addEventListener('click', () => {
+    const inp = document.getElementById('qr-url-input');
+    if (!inp.value.trim()) inp.value = "https://ufrb.edu.br/semulpato-roleta";
+    refreshQR();
+    document.getElementById('qr-modal').classList.remove('hidden');
+});
+document.getElementById('btn-close-qr').addEventListener('click', () => document.getElementById('qr-modal').classList.add('hidden'));
+document.getElementById('qr-url-input').addEventListener('input', refreshQR);
+document.getElementById('btn-download-qr').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = 'QRCode_Gira_Axe_SUS_SEMULPATO_UFRB.png';
+    a.href = document.getElementById('qr-canvas').toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+});
+
+document.getElementById('btn-info').addEventListener('click', () => document.getElementById('info-modal').classList.remove('hidden'));
+document.getElementById('btn-close-info').addEventListener('click', () => document.getElementById('info-modal').classList.add('hidden'));
+document.getElementById('btn-start-close-info').addEventListener('click', () => document.getElementById('info-modal').classList.add('hidden'));
+
+function startWheelApp() {
+    if (typeof THREE === 'undefined') {
+        setTimeout(startWheelApp, 100);
+        return;
+    }
+    initThree();
+    updateTeamHUD();
+    refreshQR();
+    animate();
+}
+
+if (document.readyState === 'complete') {
+    startWheelApp();
+} else {
+    window.addEventListener('load', startWheelApp);
+}
+</script>
+
+</body></html>
