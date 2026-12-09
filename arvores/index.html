@@ -1,1 +1,2002 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMTg2Nzg5NzQwNjM3ODYzMTg5OCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzgxMjgxMmUxNjUzMTUyMWZfYXJ2b3Jlc19jdWlkYWRvX3NlbXVscGF0b191ZnJiLmh0bWwtNTk4In0sImV4cCI6MTc5Njc5NjA1NywiaWF0IjoxNzk2NzkyNDU3LCJhbGciOiJSUzI1NiJ9.G8gvhtSh86Qvsq_DgYX6fLfnpnV05bIcghySI73v4KV2c7zsxuF_UbWpJJwT-LjQDe5BIlHNOaJBbPulVzY5AuAT6mXvoesQ9w-_DBzIq141Tc4cHF0u43WcGUTYNzoyy4BJ3N7yWQDPjEcJz9M0PBsyPC7Ov7fXyXNYHwZNSNj8RQaoHB0djKyJ6ZCwCbZpFWKt6jfVV3RhgtdNsE5DBOL7QK1--BGvHUCnSN68CxXd29-u-CvcF_Rr7AjX-zR6h3tWpDaGR8_oRU5OOZ2hnkax4hQ4jLQRBo5G1ebSgSZccFpwbLLZDfJfSLd4GKHZ4hqq1pvS0amTwdGooK-JAQ","c_812812e16531521f_arvores_cuidado_semulpato_ufrb.html-598")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
 
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Árvores do Cuidado: Problema &amp; Solução — SEMULPATO UFRB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f6f3ec;
+            color: #1e293b;
+            margin: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Animação de crescimento das partes da árvore */
+        .tree-piece {
+            opacity: 0.14;
+            transform: scale(0.94);
+            transform-origin: center;
+            transform-box: fill-box;
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 0.65s ease;
+            filter: grayscale(85%);
+        }
+        .tree-piece.built {
+            opacity: 1;
+            transform: scale(1);
+            filter: grayscale(0%);
+        }
+        .tree-piece.highlight-pulse {
+            animation: piecePop 0.75s ease-out;
+        }
+        @keyframes piecePop {
+            0% { transform: scale(0.75); opacity: 0.2; }
+            60% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes modalFadeIn {
+            0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-anim {
+            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.top-0{top:0px}.z-20{z-index:20}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2\.5{height:0.625rem}.h-48{height:12rem}.h-8{height:2rem}.h-auto{height:auto}.h-full{height:100%}.h-6{height:1.5rem}.max-h-\[360px\]{max-height:360px}.max-h-\[94vh\]{max-height:94vh}.min-h-screen{min-height:100vh}.w-48{width:12rem}.w-8{width:2rem}.w-full{width:100%}.w-6{width:1.5rem}.min-w-0{min-width:0px}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-amber-400\/80{border-color:rgb(251 191 36 / 0.8)}.border-amber-500\/60{border-color:rgb(245 158 11 / 0.6)}.border-amber-800\/15{border-color:rgb(146 64 14 / 0.15)}.border-amber-800\/20{border-color:rgb(146 64 14 / 0.2)}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87 / var(--tw-border-opacity, 1))}.border-emerald-700\/15{border-color:rgb(4 120 87 / 0.15)}.border-emerald-700\/25{border-color:rgb(4 120 87 / 0.25)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.bg-\[\#f6fbf6\]{--tw-bg-opacity:1;background-color:rgb(246 251 246 / var(--tw-bg-opacity, 1))}.bg-\[\#fcfaf5\]{--tw-bg-opacity:1;background-color:rgb(252 250 245 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-200\/80{background-color:rgb(253 230 138 / 0.8)}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-700{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-200\/80{background-color:rgb(167 243 208 / 0.8)}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950\/85{background-color:rgb(2 6 23 / 0.85)}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-200{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-amber-50\/90{--tw-gradient-from:rgb(255 251 235 / 0.9) var(--tw-gradient-from-position);--tw-gradient-to:rgb(255 251 235 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-amber-600{--tw-gradient-from:#d97706 var(--tw-gradient-from-position);--tw-gradient-to:rgb(217 119 6 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-500{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-amber-500{--tw-gradient-to:rgb(245 158 11 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #f59e0b var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-stone-100{--tw-gradient-to:rgb(245 245 244 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #f5f5f4 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-50\/70{--tw-gradient-to:rgb(236 253 245 / 0.7) var(--tw-gradient-to-position)}.to-emerald-600{--tw-gradient-to:#059669 var(--tw-gradient-to-position)}.to-orange-500{--tw-gradient-to:#f97316 var(--tw-gradient-to-position)}.to-teal-500{--tw-gradient-to:#14b8a6 var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-1{padding-bottom:0.25rem}.pt-1{padding-top:0.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.hover\:bg-sky-300:hover{--tw-bg-opacity:1;background-color:rgb(125 211 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.hover\:from-amber-400:hover{--tw-gradient-from:#fbbf24 var(--tw-gradient-from-position);--tw-gradient-to:rgb(251 191 36 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-emerald-400:hover{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgb(52 211 153 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:from-emerald-500:hover{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-emerald-500:hover{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.hover\:to-orange-400:hover{--tw-gradient-to:#fb923c var(--tw-gradient-to-position)}.hover\:to-teal-400:hover{--tw-gradient-to:#2dd4bf var(--tw-gradient-to-position)}.hover\:to-teal-500:hover{--tw-gradient-to:#14b8a6 var(--tw-gradient-to-position)}.focus\:border-amber-400:focus{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:0.5rem}.sm\:gap-4{gap:1rem}.sm\:p-2{padding:0.5rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-3{padding-top:0.75rem;padding-bottom:0.75rem}.sm\:py-5{padding-top:1.25rem;padding-bottom:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:hidden{display:none}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}}</style></head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-amber-50/90 via-stone-100 to-emerald-50/70">
+
+    <!-- Cabeçalho Institucional SEMULPATO / UFRB -->
+    <header class="bg-slate-900 text-white px-3 py-2.5 sm:px-6 sm:py-3 shadow-lg border-b-2 border-amber-500/60 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+                <div class="text-[10px] sm:text-xs font-extrabold uppercase tracking-widest text-amber-400">
+                    SEMULPATO • UFRB / CCS • Saúde Integral &amp; Diversidade
+                </div>
+                <h1 class="font-display text-base sm:text-xl font-bold text-white leading-tight truncate">
+                    Árvores do Cuidado: Problema &amp; Solução
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <div class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span>🌳</span>
+                    <span>Peças: <strong id="progress-count" class="text-emerald-400">0/14</strong></span>
+                </div>
+                <button id="btn-qr" title="Gerar QR Code para o Banner" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold rounded-xl px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1 shadow transition cursor-pointer">
+                    <span>📱</span>
+                    <span>QR Code</span>
+                </button>
+                <button id="btn-download-html" title="Baixar arquivo index.html do jogo" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold rounded-xl px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1 shadow transition cursor-pointer">
+                    <span>⬇️</span>
+                    <span class="hidden sm:inline">Baixar index.html</span>
+                    <span class="sm:hidden">index.html</span>
+                </button>
+                <button id="btn-sound" title="Ativar/Desativar Som" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl p-1.5 sm:p-2 text-xs sm:text-sm transition cursor-pointer">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal: Painel das Duas Árvores + Cartão de Pergunta -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 py-3 sm:px-5 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Coluna Esquerda / Superior: Desenho Vetorial das Duas Árvores do Banner -->
+        <section class="lg:col-span-7 bg-white rounded-3xl border-2 border-stone-200 shadow-xl p-3 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                        Figura 1 • Banner SEMULPATO UFRB/CCS
+                    </span>
+                    <h2 class="font-display text-base sm:text-lg font-bold text-slate-800 mt-1">
+                        "Terreiro e SUS: pontes para o cuidado integral"
+                    </h2>
+                </div>
+                <!-- Abas rápidas para visualização focada no celular -->
+                <div class="flex lg:hidden bg-stone-100 p-1 rounded-xl border border-stone-200 text-xs font-bold">
+                    <button id="tab-tree-prob" class="px-2.5 py-1 rounded-lg bg-amber-700 text-white transition">1. Problema</button>
+                    <button id="tab-tree-sol" class="px-2.5 py-1 rounded-lg text-slate-600 transition">2. Solução</button>
+                    <button id="tab-tree-both" class="px-2.5 py-1 rounded-lg text-slate-600 transition">Ambas</button>
+                </div>
+            </div>
+
+            <!-- Grid das duas árvores (Problema e Solução) -->
+            <div id="trees-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+
+                <!-- =========================================================
+                     ÁRVORE 1: ÁRVORE-PROBLEMA (7 PEÇAS: 3 RAÍZES + TRONCO + 3 COPAS)
+                     ========================================================= -->
+                <div id="box-tree-problem" class="bg-[#fcfaf5] border-2 border-amber-800/20 rounded-2xl p-2.5 flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-amber-900 border-b border-amber-800/15 pb-1 mb-1">
+                        <span>🍂 Árvore-Problema</span>
+                        <span id="prob-badge" class="bg-amber-200/80 text-amber-950 px-2 py-0.5 rounded-full">0/7</span>
+                    </div>
+
+                    <svg viewBox="0 0 360 410" class="w-full h-auto max-h-[360px]" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Rótulos laterais discretos -->
+                        <text x="8" y="24" font-size="9.5" font-weight="700" fill="#78350f">Copa: efeitos</text>
+                        <text x="8" y="195" font-size="9.5" font-weight="700" fill="#78350f">Tronco: problema</text>
+                        <line x1="6" y1="265" x2="354" y2="265" stroke="#d6d3d1" stroke-width="1.2" stroke-dasharray="4 3"></line>
+                        <text x="8" y="282" font-size="9.5" font-weight="700" fill="#78350f">Raízes: causas</text>
+
+                        <!-- PEÇA 5: Copa Esquerda (Efeito 1 - Adoecimento) -->
+                        <g id="piece-prob-leaf-1" class="tree-piece">
+                            <path d="M174,145 C155,118 115,102 82,88" stroke="#7c4a1e" stroke-width="5.5" fill="none" stroke-linecap="round"></path>
+                            <ellipse cx="76" cy="74" rx="58" ry="36" fill="#f3e1dc" stroke="#d6b4ac" stroke-width="1.5"></ellipse>
+                            <text x="76" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3f2314">Adoecimento</text>
+                            <text x="76" y="84" text-anchor="middle" font-size="9.5" fill="#7c4a1e">mais fragilidade</text>
+                        </g>
+
+                        <!-- PEÇA 6: Copa Central (Efeito 2 - Afastamento do SUS) -->
+                        <g id="piece-prob-leaf-2" class="tree-piece">
+                            <line x1="180" y1="145" x2="180" y2="78" stroke="#7c4a1e" stroke-width="6" stroke-linecap="round"></line>
+                            <ellipse cx="180" cy="52" rx="64" ry="37" fill="#f5e6e2" stroke="#d6b4ac" stroke-width="1.5"></ellipse>
+                            <text x="180" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3f2314">Afastamento do SUS</text>
+                            <text x="180" y="62" text-anchor="middle" font-size="9.5" fill="#7c4a1e">por medo</text>
+                        </g>
+
+                        <!-- PEÇA 7: Copa Direita (Efeito 3 - Exclusão religiosa) -->
+                        <g id="piece-prob-leaf-3" class="tree-piece">
+                            <path d="M186,145 C205,118 245,102 278,88" stroke="#7c4a1e" stroke-width="5.5" fill="none" stroke-linecap="round"></path>
+                            <ellipse cx="284" cy="74" rx="60" ry="36" fill="#f3e1dc" stroke="#d6b4ac" stroke-width="1.5"></ellipse>
+                            <text x="284" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3f2314">Exclusão religiosa</text>
+                            <text x="284" y="84" text-anchor="middle" font-size="9.5" fill="#7c4a1e">acolhimento limitado</text>
+                        </g>
+
+                        <!-- PEÇA 4: Tronco Problema (Cuidado integral limitado) -->
+                        <g id="piece-prob-trunk" class="tree-piece">
+                            <rect x="112" y="142" width="136" height="92" rx="14" fill="#f2e4cf" stroke="#d4bc96" stroke-width="2"></rect>
+                            <text x="180" y="175" text-anchor="middle" font-size="12.5" font-weight="800" fill="#3f2314">Cuidado integral</text>
+                            <text x="180" y="191" text-anchor="middle" font-size="12.5" font-weight="800" fill="#3f2314">limitado</text>
+                            <text x="180" y="212" text-anchor="middle" font-size="9.5" fill="#7c4a1e">no SUS e nos terreiros</text>
+                        </g>
+
+                        <!-- PEÇA 1: Raiz Esquerda (Causa 1 - Normas binárias) -->
+                        <g id="piece-prob-root-1" class="tree-piece">
+                            <path d="M168,234 C150,275 105,295 66,322" stroke="#7c4a1e" stroke-width="5.5" fill="none" stroke-linecap="round"></path>
+                            <rect x="10" y="320" width="106" height="54" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.8"></rect>
+                            <text x="63" y="343" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">Normas binárias</text>
+                            <text x="63" y="358" text-anchor="middle" font-size="9.5" fill="#64748b">herança colonial</text>
+                        </g>
+
+                        <!-- PEÇA 2: Raiz Central (Causa 2 - Transfobia) -->
+                        <g id="piece-prob-root-2" class="tree-piece">
+                            <line x1="180" y1="234" x2="180" y2="320" stroke="#7c4a1e" stroke-width="6" stroke-linecap="round"></line>
+                            <rect x="127" y="320" width="106" height="54" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.8"></rect>
+                            <text x="180" y="343" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">Transfobia</text>
+                            <text x="180" y="358" text-anchor="middle" font-size="9.5" fill="#64748b">estigma social</text>
+                        </g>
+
+                        <!-- PEÇA 3: Raiz Direita (Causa 3 - Desinformação) -->
+                        <g id="piece-prob-root-3" class="tree-piece">
+                            <path d="M192,234 C210,275 255,295 294,322" stroke="#7c4a1e" stroke-width="5.5" fill="none" stroke-linecap="round"></path>
+                            <rect x="244" y="320" width="106" height="54" rx="10" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.8"></rect>
+                            <text x="297" y="343" text-anchor="middle" font-size="11" font-weight="800" fill="#1e293b">Desinformação</text>
+                            <text x="297" y="358" text-anchor="middle" font-size="9.5" fill="#64748b">falta de formação</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- =========================================================
+                     ÁRVORE 2: ÁRVORE-SOLUÇÃO (7 PEÇAS: 3 RAÍZES + TRONCO + 3 COPAS)
+                     ========================================================= -->
+                <div id="box-tree-solution" class="bg-[#f6fbf6] border-2 border-emerald-700/25 rounded-2xl p-2.5 flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-emerald-900 border-b border-emerald-700/15 pb-1 mb-1">
+                        <span>🌳 Árvore-Solução</span>
+                        <span id="sol-badge" class="bg-emerald-200/80 text-emerald-950 px-2 py-0.5 rounded-full">0/7</span>
+                    </div>
+
+                    <svg viewBox="0 0 360 410" class="w-full h-auto max-h-[360px]" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Rótulos laterais discretos -->
+                        <text x="8" y="24" font-size="9.5" font-weight="700" fill="#14532d">Copa: fins</text>
+                        <text x="8" y="195" font-size="9.5" font-weight="700" fill="#14532d">Tronco: objetivo</text>
+                        <line x1="6" y1="265" x2="354" y2="265" stroke="#bbf7d0" stroke-width="1.2" stroke-dasharray="4 3"></line>
+                        <text x="8" y="282" font-size="9.5" font-weight="700" fill="#14532d">Raízes: meios</text>
+
+                        <!-- PEÇA 12: Copa Esquerda (Fim 1 - Saúde promovida) -->
+                        <g id="piece-sol-leaf-1" class="tree-piece">
+                            <path d="M174,145 C155,118 115,102 82,88" stroke="#6b4226" stroke-width="5.5" fill="none" stroke-linecap="round"></path>
+                            <ellipse cx="76" cy="74" rx="60" ry="36" fill="#d9ead3" stroke="#86efac" stroke-width="1.8"></ellipse>
+                            <text x="76" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532d">Saúde promovida</text>
+                            <text x="76" y="84" text-anchor="middle" font-size="9.5" fill="#166534">menos fragilidade</text>
+                        </g>
+
+                        <!-- PEÇA 13: Copa Central (Fim 2 - Vínculo com o SUS) -->
+                        <g id="piece-sol-leaf-2" class="tree-piece">
+                            <line x1="180" y1="145" x2="180" y2="78" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></line>
+                            <ellipse cx="180" cy="52" rx="64" ry="37" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"></ellipse>
+                            <text x="180" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532d">Vínculo com o SUS</text>
+                            <text x="180" y="62" text-anchor="middle" font-size="9.5" fill="#166534">confiança no cuidado</text>
+                        </g>
+
+                        <!-- PEÇA 14: Copa Direita (Fim 3 - Pertencimento) -->
+                        <g id="piece-sol-leaf-3" class="tree-piece">
+                            <path d="M186,145 C205,118 245,102 278,88" stroke="#6b4226" stroke-width="5.5" fill="none" stroke-linecap="round"></path>
+                            <ellipse cx="284" cy="74" rx="58" ry="36" fill="#d9ead3" stroke="#86efac" stroke-width="1.8"></ellipse>
+                            <text x="284" y="70" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532d">Pertencimento</text>
+                            <text x="284" y="84" text-anchor="middle" font-size="9.5" fill="#166534">acolhimento no axé</text>
+                        </g>
+
+                        <!-- PEÇA 11: Tronco Objetivo (Cuidado integral garantido) -->
+                        <g id="piece-sol-trunk" class="tree-piece">
+                            <rect x="112" y="142" width="136" height="92" rx="14" fill="#f3e5cf" stroke="#b45309" stroke-width="2"></rect>
+                            <text x="180" y="175" text-anchor="middle" font-size="12.5" font-weight="800" fill="#3f2314">Cuidado integral</text>
+                            <text x="180" y="191" text-anchor="middle" font-size="12.5" font-weight="800" fill="#3f2314">garantido</text>
+                            <text x="180" y="212" text-anchor="middle" font-size="9.5" fill="#7c4a1e">no SUS e nos terreiros</text>
+                        </g>
+
+                        <!-- PEÇA 8: Raiz Esquerda (Meio 1 - Cosmologia do axé) -->
+                        <g id="piece-sol-root-1" class="tree-piece">
+                            <path d="M168,234 C150,275 105,295 66,322" stroke="#6b4226" stroke-width="5.5" fill="none" stroke-linecap="round"></path>
+                            <rect x="10" y="320" width="106" height="54" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="2"></rect>
+                            <text x="63" y="343" text-anchor="middle" font-size="10.5" font-weight="800" fill="#14532d">Cosmologia do axé</text>
+                            <text x="63" y="358" text-anchor="middle" font-size="9.5" fill="#166534">orixás e Orí</text>
+                        </g>
+
+                        <!-- PEÇA 9: Raiz Central (Meio 2 - Diálogo APS e axé) -->
+                        <g id="piece-sol-root-2" class="tree-piece">
+                            <line x1="180" y1="234" x2="180" y2="320" stroke="#6b4226" stroke-width="6" stroke-linecap="round"></line>
+                            <rect x="127" y="320" width="106" height="54" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="2"></rect>
+                            <text x="180" y="343" text-anchor="middle" font-size="10.5" font-weight="800" fill="#14532d">Diálogo APS e axé</text>
+                            <text x="180" y="358" text-anchor="middle" font-size="9.5" fill="#166534">enfrentar estigma</text>
+                        </g>
+
+                        <!-- PEÇA 10: Raiz Direita (Meio 3 - Formação contínua) -->
+                        <g id="piece-sol-root-3" class="tree-piece">
+                            <path d="M192,234 C210,275 255,295 294,322" stroke="#6b4226" stroke-width="5.5" fill="none" stroke-linecap="round"></path>
+                            <rect x="244" y="320" width="106" height="54" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="2"></rect>
+                            <text x="297" y="343" text-anchor="middle" font-size="10.5" font-weight="800" fill="#14532d">Formação contínua</text>
+                            <text x="297" y="358" text-anchor="middle" font-size="9.5" fill="#166534">SUS e terreiros</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso Visual -->
+            <div class="mt-3">
+                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                    <span id="phase-label">Etapa 1: Construindo a Árvore-Problema (Raízes → Tronco → Copa)</span>
+                    <span id="percent-label">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-600 via-amber-500 to-emerald-600 transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Coluna Direita / Inferior: Cartão Interativo de Pergunta para Montar a Próxima Peça -->
+        <section class="lg:col-span-5 bg-white rounded-3xl border-2 border-stone-200 shadow-xl p-4 sm:p-6 flex flex-col justify-between">
+            <div id="quiz-area" class="modal-anim">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="q-piece-badge" class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">🌱 Peça 1/14 • Raiz 1 (Causa)</span>
+                    <span id="q-tree-tag" class="text-xs font-bold text-slate-500">Árvore-Problema</span>
+                </div>
+
+                <h3 id="q-title" class="font-display text-lg sm:text-xl font-bold text-slate-900 mb-2 leading-snug">Raiz 1: Normas Binárias (Herança Colonial)</h3>
+
+                <p id="q-text" class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4">De acordo com o trabalho do SEMULPATO (UFRB/CCS) e a Cartilha da DPE/BA (2018), o que caracteriza o 'binarismo' presente nas raízes do problema?</p>
+
+                <!-- Alternativas -->
+                <div id="q-options" class="flex flex-col gap-2.5 mb-4"><button class="w-full text-left bg-stone-50 hover:bg-amber-50 border-2 border-stone-200 hover:border-amber-400 rounded-2xl p-3.5 text-xs sm:text-sm font-medium text-slate-800 transition cursor-pointer flex items-start gap-2.5"><span class="w-6 h-6 rounded-lg bg-slate-800 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">A</span><span>A classificação rígida do sexo e do gênero em apenas duas formas opostas (masculino/feminino, homem/mulher), herdada da colonização.</span></button><button class="w-full text-left bg-stone-50 hover:bg-amber-50 border-2 border-stone-200 hover:border-amber-400 rounded-2xl p-3.5 text-xs sm:text-sm font-medium text-slate-800 transition cursor-pointer flex items-start gap-2.5"><span class="w-6 h-6 rounded-lg bg-slate-800 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">B</span><span>A garantia legal do uso do Nome Social no SUS.</span></button><button class="w-full text-left bg-stone-50 hover:bg-amber-50 border-2 border-stone-200 hover:border-amber-400 rounded-2xl p-3.5 text-xs sm:text-sm font-medium text-slate-800 transition cursor-pointer flex items-start gap-2.5"><span class="w-6 h-6 rounded-lg bg-slate-800 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">C</span><span>O acolhimento plural das diferentes expressões de gênero nos serviços públicos.</span></button></div>
+
+                <!-- Feedback Educativo -->
+                <div id="q-feedback" class="hidden rounded-2xl p-3.5 mb-4 text-xs sm:text-sm leading-relaxed border">
+                    <div id="q-fb-title" class="font-bold text-sm sm:text-base mb-1"></div>
+                    <p id="q-fb-body" class="text-slate-700 mb-1.5"></p>
+                    <div id="q-fb-ref" class="text-[11px] text-slate-500 italic border-t border-slate-200 pt-1"></div>
+                </div>
+
+                <!-- Botão Avançar -->
+                <button id="btn-next-piece" class="hidden w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-display font-bold py-3.5 px-4 rounded-2xl shadow-lg transition cursor-pointer text-sm sm:text-base">
+                    Encaixar Peça e Próxima Pergunta ➔
+                </button>
+            </div>
+
+            <!-- Tela de Conclusão (Quando as 14 peças das duas árvores estiverem montadas) -->
+            <div id="victory-panel" class="hidden text-center py-4 modal-anim">
+                <div class="text-5xl mb-2">🌳✨</div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                    Árvores Completas!
+                </span>
+                <h2 class="font-display text-2xl font-bold text-slate-900 mt-2 mb-2">
+                    Cuidado Integral Garantido no SUS e nos Terreiros!
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+                    Você montou todas as <strong>14 peças</strong> da <strong>Árvore-Problema</strong> e da <strong>Árvore-Solução</strong>, conectando a Cartilha da DPE/BA (2018), a Política Nacional de Saúde Integral LGBT e os saberes do Recôncavo Baiano (UFRB/CCS).
+                </p>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-left text-xs text-slate-700 mb-4">
+                    <strong>Autores do Trabalho (SEMULPATO — UFRB/CCS):</strong><br>
+                    Cláudia Maria de Santiago, Carlos Eduardo Matos de Oliveira, Rodrigo de Jesus França e Tania Santiago.
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <button id="btn-restart-all" class="flex-1 bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-400 hover:to-emerald-500 text-white font-display font-bold py-3.5 rounded-2xl shadow-lg transition cursor-pointer">
+                        🔄 Jogar Novamente
+                    </button>
+                    <button id="btn-victory-qr" class="bg-slate-900 hover:bg-slate-800 text-amber-300 font-display font-bold py-3.5 px-4 rounded-2xl shadow-lg transition cursor-pointer">
+                        📱 QR Code
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de QR Code para o Banner SEMULPATO / UFRB -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="modal-anim bg-slate-900 border-2 border-amber-400/80 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-white max-h-[94vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-white">📱 QR Code — Árvores do Cuidado</h2>
+                    <p class="text-[11px] text-amber-300">Pronto para inserir no banner do SEMULPATO (UFRB/CCS)</p>
+                </div>
+                <button id="btn-close-qr" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <div class="mb-3">
+                <label for="qr-url-input" class="block text-xs font-bold text-amber-300 mb-1">
+                    Cole aqui o link público onde você hospedou o <code>index.html</code>:
+                </label>
+                <input id="qr-url-input" type="url" placeholder="https://seuusuario.github.io/arvores-cuidado/" class="w-full bg-slate-800 border border-slate-600 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                <p class="text-[11px] text-slate-300 mt-1.5 leading-relaxed bg-slate-800/80 border border-slate-700 rounded-lg p-2">
+                    <strong>Passo rápido:</strong> Baixe o arquivo <code>index.html</code> no topo, publique no <strong>GitHub Pages</strong> ou <strong>tiiny.host</strong>, cole o link acima e baixe o PNG abaixo!
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 text-slate-900 flex flex-col items-center border-4 border-emerald-700 mb-4">
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-800">SEMULPATO • UFRB / CCS</div>
+                <div class="font-display text-sm font-bold text-center mb-2">Árvores do Cuidado: Problema &amp; Solução</div>
+                <canvas id="qr-canvas" width="360" height="360" class="hidden"></canvas>
+                <img id="qr-img" alt="QR Code Árvores do Cuidado SEMULPATO" class="w-48 h-48 block rounded" src="data:image/png;base64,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">
+                <div class="mt-2 bg-amber-400 text-slate-950 font-display font-bold text-xs px-3 py-1 rounded-full">
+                    Aponte a câmera e monte as árvores!
+                </div>
+            </div>
+
+            <button id="btn-download-qr" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold py-3 rounded-xl shadow-lg cursor-pointer">
+                ⬇️ Baixar PNG do QR Code (Alta Resolução)
+            </button>
+        </div>
+    </div>
+
+<script>
+// ============================================================================
+// 1. ÁUDIO SINTETIZADO (WEB AUDIO API)
+// ============================================================================
+const sfx = {
+    ctx: null,
+    muted: false,
+    init() {
+        if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    tone(freq, type, dur, vol = 0.14, delay = 0) {
+        if (this.muted) return;
+        try {
+            this.init();
+            if (!this.ctx) return;
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+            g.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+            g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+            o.connect(g);
+            g.connect(this.ctx.destination);
+            o.start(this.ctx.currentTime + delay);
+            o.stop(this.ctx.currentTime + delay + dur);
+        } catch (e) {}
+    },
+    fit() {
+        this.tone(440, 'sine', 0.14, 0.15, 0);
+        this.tone(587.33, 'sine', 0.22, 0.17, 0.09);
+    },
+    err() {
+        this.tone(210, 'sawtooth', 0.2, 0.12, 0);
+        this.tone(170, 'sawtooth', 0.25, 0.12, 0.13);
+    },
+    complete() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.3, 0.18, i * 0.11));
+    }
+};
+
+// ============================================================================
+// 2. AS 14 PEÇAS DAS DUAS ÁRVORES (7 ÁRVORE-PROBLEMA + 7 ÁRVORE-SOLUÇÃO)
+// ============================================================================
+const TREE_STEPS = [
+    // --- ETAPA 1: ÁRVORE-PROBLEMA (PEÇAS 1 A 7) ---
+    {
+        pieceId: "piece-prob-root-1",
+        tree: "problem",
+        badge: "🌱 Peça 1/14 • Raiz 1 (Causa)",
+        treeTag: "Árvore-Problema",
+        title: "Raiz 1: Normas Binárias (Herança Colonial)",
+        question: "De acordo com o trabalho do SEMULPATO (UFRB/CCS) e a Cartilha da DPE/BA (2018), o que caracteriza o 'binarismo' presente nas raízes do problema?",
+        options: [
+            "A classificação rígida do sexo e do gênero em apenas duas formas opostas (masculino/feminino, homem/mulher), herdada da colonização.",
+            "O acolhimento plural das diferentes expressões de gênero nos serviços públicos.",
+            "A garantia legal do uso do Nome Social no SUS."
+        ],
+        correct: 0,
+        explanation: "As normas binárias cisheteronormativas impõem padrões rígidos que invisibilizam pessoas trans, travestis e não-binárias.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Discussão; Cartilha DPE/BA (ESDEP, 2018, p. 14)."
+    },
+    {
+        pieceId: "piece-prob-root-2",
+        tree: "problem",
+        badge: "🌱 Peça 2/14 • Raiz 2 (Causa)",
+        treeTag: "Árvore-Problema",
+        title: "Raiz 2: Transfobia (Estigma Social)",
+        question: "Como a Cartilha 'Entendendo a diversidade sexual' (Defensoria Pública da Bahia, 2018) define a transfobia?",
+        options: [
+            "Como o preconceito e a discriminação em razão da identidade de gênero contra travestis e pessoas transexuais.",
+            "Como um protocolo clínico da Organização Mundial da Saúde.",
+            "Como o direito à retificação de nome e gênero."
+        ],
+        correct: 0,
+        explanation: "A transfobia atua como determinante social de saúde, gerando estigmatização, marginalização e barreiras de acesso.",
+        ref: "Fonte: Cartilha 'Entendendo a diversidade sexual' (DPE/BA - ESDEP, 2018, p. 16)."
+    },
+    {
+        pieceId: "piece-prob-root-3",
+        tree: "problem",
+        badge: "🌱 Peça 3/14 • Raiz 3 (Causa)",
+        treeTag: "Árvore-Problema",
+        title: "Raiz 3: Desinformação (Falta de Formação)",
+        question: "Segundo a revisão de 16 estudos citada no banner do SEMULPATO (Correa et al., 2025), qual falha institucional compromete a Política Nacional de Saúde Integral LGBT?",
+        options: [
+            "Desconhecimento da política por profissionais de saúde, formação insuficiente e desrespeito ao Nome Social.",
+            "Excesso de capacitações obrigatórias sobre diversidade sexual nas unidades de saúde.",
+            "Aumento da procura espontânea da população trans pelos serviços."
+        ],
+        correct: 0,
+        explanation: "A falta de formação contínua perpetua estigmas e o uso inadequado de termos como 'opção sexual' ou 'homossexualismo'.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Resultados (CORREA et al., 2025)."
+    },
+    {
+        pieceId: "piece-prob-trunk",
+        tree: "problem",
+        badge: "🪵 Peça 4/14 • Tronco (Problema Central)",
+        treeTag: "Árvore-Problema",
+        title: "Tronco: Cuidado Integral Limitado no SUS e nos Terreiros",
+        question: "Por que o problema central da árvore aponta que o cuidado integral ainda é limitado tanto no SUS quanto nos terreiros?",
+        options: [
+            "Porque ambos os espaços, embora declarem acolhimento universal, podem reproduzir normas cisheteronormativas e biologização dos corpos.",
+            "Porque a Política Nacional de Saúde LGBT proíbe a parceria entre SUS e terreiros.",
+            "Porque os terreiros não possuem qualquer papel comunitário no território."
+        ],
+        correct: 0,
+        explanation: "Tanto serviços de saúde quanto algumas casas de axé enfrentam contradições entre o potencial acolhedor e práticas excludentes.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Discussão (LIMA JÚNIOR, 2024; SILVA, 2025)."
+    },
+    {
+        pieceId: "piece-prob-leaf-1",
+        tree: "problem",
+        badge: "🍂 Peça 5/14 • Copa (Efeito 1)",
+        treeTag: "Árvore-Problema",
+        title: "Copa (Efeito 1): Adoecimento e Mais Fragilidade",
+        question: "Qual conceito discutido por Melo et al. (2024) no estudo do SEMULPATO explica piores desfechos de saúde e maior fragilidade na população LGBT+?",
+        options: [
+            "O 'estresse de minoria', resultante da discriminação e do estigma acumulados ao longo da vida.",
+            "Uma suposta causa genética associada à orientação sexual.",
+            "A despatologização realizada pela OMS na CID-11."
+        ],
+        correct: 0,
+        explanation: "A exposição contínua ao preconceito gera sofrimento psicossocial, adoecimento e vulnerabilidade clínica.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Discussão (MELO et al., 2024)."
+    },
+    {
+        pieceId: "piece-prob-leaf-2",
+        tree: "problem",
+        badge: "🍂 Peça 6/14 • Copa (Efeito 2)",
+        treeTag: "Árvore-Problema",
+        title: "Copa (Efeito 2): Afastamento do SUS por Medo",
+        question: "Qual é a consequência direta do desrespeito ao Nome Social e do preconceito na recepção das unidades de saúde?",
+        options: [
+            "O afastamento da população LGBTQIAPN+ do SUS por medo de sofrer constrangimentos e violência institucional.",
+            "O fortalecimento imediato do vínculo com a Atenção Primária.",
+            "A garantia plena da integralidade do cuidado."
+        ],
+        correct: 0,
+        explanation: "A discriminação dificulta o acesso ao SUS e interrompe o acompanhamento contínuo em saúde.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Introdução e Figura 1."
+    },
+    {
+        pieceId: "piece-prob-leaf-3",
+        tree: "problem",
+        badge: "🍂 Peça 7/14 • Copa (Efeito 3)",
+        treeTag: "Árvore-Problema",
+        title: "Copa (Efeito 3): Exclusão Religiosa (Acolhimento Limitado)",
+        question: "Nos relatos sobre terreiros analisados por Silva (2025), o que gera exclusão religiosa e acolhimento limitado?",
+        options: [
+            "A imposição de restrições baseadas no binarismo e na biologização dos corpos, limitando para quais corpos as portas se abrem.",
+            "A valorização do Orí e da pluralidade dos Orixás.",
+            "O diálogo aberto com a Atenção Primária à Saúde."
+        ],
+        correct: 0,
+        explanation: "Superar o binarismo nos espaços sagrados é essencial para que o terreiro seja efetivamente território de acolhimento universal.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Resultados (SILVA, 2025)."
+    },
+
+    // --- ETAPA 2: ÁRVORE-SOLUÇÃO (PEÇAS 8 A 14) ---
+    {
+        pieceId: "piece-sol-root-1",
+        tree: "solution",
+        badge: "🌱 Peça 8/14 • Raiz 1 (Meio)",
+        treeTag: "Árvore-Solução",
+        title: "Raiz 1 (Solução): Cosmologia do Axé (Orixás e Orí)",
+        question: "Como a cosmologia do axé — vivenciada em casas tradicionais do Recôncavo Baiano, como o Terreiro Ilê Axé Yepandá Odé de Mãe Nilza d'Oxum — sustenta o acolhimento?",
+        options: [
+            "Ao reconhecer a singularidade do Orí (essência de cada pessoa) e a diversidade presente no panteão dos Orixás como fundamento do respeito.",
+            "Ao exigir que todas as pessoas ocultem sua identidade de gênero.",
+            "Ao substituir os profissionais do SUS."
+        ],
+        correct: 0,
+        explanation: "O respeito ao Orí e aos saberes ancestrais afro-brasileiros afirma a dignidade e o pertencimento comunitário.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Discussão (LIMA JÚNIOR, 2024)."
+    },
+    {
+        pieceId: "piece-sol-root-2",
+        tree: "solution",
+        badge: "🌱 Peça 9/14 • Raiz 2 (Meio)",
+        treeTag: "Árvore-Solução",
+        title: "Raiz 2 (Solução): Diálogo APS e Axé para Enfrentar o Estigma",
+        question: "Na conclusão do trabalho do SEMULPATO (UFRB/CCS), como deve ocorrer a relação entre a Atenção Primária à Saúde (APS) e os terreiros?",
+        options: [
+            "Por meio de diálogo permanente, reconhecendo os terreiros como redes comunitárias de apoio sem transferir a eles a responsabilidade do Estado.",
+            "Deixando a assistência clínica exclusivamente a cargo das lideranças religiosas.",
+            "Mantendo os serviços de saúde isolados das comunidades tradicionais."
+        ],
+        correct: 0,
+        explanation: "A articulação territorial entre APS e terreiros fortalece o cuidado integral sem isentar o Estado de seu dever constitucional.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Conclusão (SANTIAGO et al., 2026)."
+    },
+    {
+        pieceId: "piece-sol-root-3",
+        tree: "solution",
+        badge: "🌱 Peça 10/14 • Raiz 3 (Meio)",
+        treeTag: "Árvore-Solução",
+        title: "Raiz 3 (Solução): Formação Contínua no SUS e nos Terreiros",
+        question: "Qual gesto elementar de humanização destacado na Cartilha da DPE/BA (2018) e no Decreto nº 8.727/2016 deve integrar a formação contínua?",
+        options: [
+            "Perguntar 'Como você gostaria que lhe chamasse?', respeitar o Nome Social e utilizar o artigo feminino para 'a travesti'.",
+            "Utilizar termos formais padronizados como 'senhor/senhora' conforme o sexo biológico.",
+            "Exigir cirurgia prévia antes de respeitar a identidade de gênero."
+        ],
+        correct: 0,
+        explanation: "Perguntar como a pessoa deseja ser chamada evita constrangimentos e efetiva o direito ao Nome Social.",
+        ref: "Fonte: Cartilha DPE/BA (ESDEP, 2018, p. 12-13); Decreto nº 8.727/2016."
+    },
+    {
+        pieceId: "piece-sol-trunk",
+        tree: "solution",
+        badge: "🪵 Peça 11/14 • Tronco (Objetivo Central)",
+        treeTag: "Árvore-Solução",
+        title: "Tronco (Objetivo): Cuidado Integral Garantido no SUS e nos Terreiros",
+        question: "O que significa garantir a Saúde Integral no SUS em diálogo com os espaços de terreiro?",
+        options: [
+            "Acolher o ser humano em sua totalidade biopsicossocial, cultural, espiritual e territorial, com equidade e respeito sem preconceito.",
+            "Tratar apenas sintomas biológicos isolados sem considerar determinantes sociais.",
+            "Condicionar o atendimento à orientação sexual ou identidade de gênero."
+        ],
+        correct: 0,
+        explanation: "A integralidade e a equidade são princípios fundamentais do SUS e da Política Nacional de Saúde Integral LGBT.",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Política Nacional de Saúde Integral LGBT."
+    },
+    {
+        pieceId: "piece-sol-leaf-1",
+        tree: "solution",
+        badge: "🌳 Peça 12/14 • Copa (Fim 1)",
+        treeTag: "Árvore-Solução",
+        title: "Copa (Fim 1): Saúde Promovida (Menos Fragilidade)",
+        question: "Qual é o impacto direto da superação do estigma e da garantia do cuidado integral na saúde da população LGBTQIAPN+?",
+        options: [
+            "Promoção da saúde física e mental, redução das fragilidades e enfrentamento dos efeitos psicossociais da discriminação.",
+            "Aumento do estresse de minoria e do isolamento social.",
+            "Substituição das políticas públicas por ações individuais."
+        ],
+        correct: 0,
+        explanation: "Quando o ambiente de cuidado é seguro e acolhedor, reduzem-se as iniquidades e promove-se saúde integral.",
+        ref: "Fonte: Figura 1 — Copa: Fins (UFRB/CCS, 2026)."
+    },
+    {
+        pieceId: "piece-sol-leaf-2",
+        tree: "solution",
+        badge: "🌳 Peça 13/14 • Copa (Fim 2)",
+        treeTag: "Árvore-Solução",
+        title: "Copa (Fim 2): Vínculo com o SUS (Confiança no Cuidado)",
+        question: "O que consolida o vínculo e a confiança da população LGBTQIAPN+ nos serviços do Sistema Único de Saúde?",
+        options: [
+            "O respeito ao Nome Social, a escuta qualificada sem preconceito e a articulação comunitária com territórios de acolhimento.",
+            "O uso de expressões como 'opção sexual' e 'homossexualismo'.",
+            "A exigência de laudos médicos para reconhecer a identidade trans."
+        ],
+        correct: 0,
+        explanation: "A confiança no cuidado transforma o afastamento por medo em vínculo ativo com a Atenção Primária.",
+        ref: "Fonte: Figura 1 — Copa: Fins; Cartilha DPE/BA (ESDEP, 2018, p. 8)."
+    },
+    {
+        pieceId: "piece-sol-leaf-3",
+        tree: "solution",
+        badge: "🌳 Peça 14/14 • Copa (Fim 3)",
+        treeTag: "Árvore-Solução",
+        title: "Copa (Fim 3): Pertencimento (Acolhimento no Axé)",
+        question: "Como o pertencimento nos espaços de terreiro fortalece a população LGBTQIAPN+ segundo a conclusão do trabalho do SEMULPATO?",
+        options: [
+            "Favorecendo vínculos comunitários, valorização da diversidade, dignidade e preservação dos saberes afro-brasileiros.",
+            "Reproduzindo padrões coloniais rígidos de exclusão.",
+            "Afastando os jovens da vida comunitária."
+        ],
+        correct: 0,
+        explanation: "Parabéns! Você concluiu as 14 peças e uniu SUS e Terreiros na promoção do Cuidado Integral!",
+        ref: "Fonte: Banner SEMULPATO UFRB/CCS — Conclusão (SANTIAGO et al., 2026)."
+    }
+];
+
+// ============================================================================
+// 3. ESTADO DO JOGO E CONTROLE DA MONTAGEM DAS DUAS ÁRVORES
+// ============================================================================
+let currentStepIndex = 0;
+let builtCount = 0;
+
+function setMobileTreeTab(mode) {
+    const probBox = document.getElementById('box-tree-problem');
+    const solBox = document.getElementById('box-tree-solution');
+    const tProb = document.getElementById('tab-tree-prob');
+    const tSol = document.getElementById('tab-tree-sol');
+    const tBoth = document.getElementById('tab-tree-both');
+    if (!probBox || !solBox || !tProb || !tSol || !tBoth) return;
+
+    [tProb, tSol, tBoth].forEach(b => {
+        b.className = "px-2.5 py-1 rounded-lg text-slate-600 transition cursor-pointer";
+    });
+
+    if (mode === 'prob') {
+        probBox.classList.remove('hidden');
+        solBox.classList.add('hidden', 'sm:flex');
+        tProb.className = "px-2.5 py-1 rounded-lg bg-amber-700 text-white transition cursor-pointer";
+    } else if (mode === 'sol') {
+        solBox.classList.remove('hidden');
+        probBox.classList.add('hidden', 'sm:flex');
+        tSol.className = "px-2.5 py-1 rounded-lg bg-emerald-700 text-white transition cursor-pointer";
+    } else {
+        probBox.classList.remove('hidden');
+        solBox.classList.remove('hidden');
+        tBoth.className = "px-2.5 py-1 rounded-lg bg-slate-800 text-white transition cursor-pointer";
+    }
+}
+
+function updateProgressUI() {
+    const total = TREE_STEPS.length;
+    const probBuilt = Math.min(builtCount, 7);
+    const solBuilt = Math.max(0, builtCount - 7);
+    const pct = Math.round((builtCount / total) * 100);
+
+    document.getElementById('progress-count').textContent = `${builtCount}/${total}`;
+    document.getElementById('prob-badge').textContent = `${probBuilt}/7`;
+    document.getElementById('sol-badge').textContent = `${solBuilt}/7`;
+    document.getElementById('percent-label').textContent = `${pct}%`;
+    document.getElementById('progress-bar').style.width = `${pct}%`;
+
+    const phaseEl = document.getElementById('phase-label');
+    if (builtCount < 7) {
+        phaseEl.textContent = "Etapa 1: Construindo a Árvore-Problema (Raízes → Tronco → Copa)";
+    } else if (builtCount < 14) {
+        phaseEl.textContent = "Etapa 2: Construindo a Árvore-Solução (Raízes → Tronco → Copa)";
+    } else {
+        phaseEl.textContent = "🌳 Concluído: Árvore-Problema e Árvore-Solução totalmente montadas!";
+    }
+}
+
+function unlockTreePiece(pieceId) {
+    const el = document.getElementById(pieceId);
+    if (el && !el.classList.contains('built')) {
+        el.classList.add('built', 'highlight-pulse');
+        setTimeout(() => el.classList.remove('highlight-pulse'), 850);
+    }
+}
+
+function renderQuestion(idx) {
+    const step = TREE_STEPS[idx];
+    if (!step) return;
+
+    if (window.innerWidth < 640) {
+        setMobileTreeTab(step.tree === 'problem' ? 'prob' : 'sol');
+    }
+
+    const badgeEl = document.getElementById('q-piece-badge');
+    badgeEl.textContent = step.badge;
+    badgeEl.className = step.tree === 'problem'
+        ? "text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300"
+        : "text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300";
+
+    document.getElementById('q-tree-tag').textContent = step.treeTag;
+    document.getElementById('q-title').textContent = step.title;
+    document.getElementById('q-text').textContent = step.question;
+
+    const optsContainer = document.getElementById('q-options');
+    const fbBox = document.getElementById('q-feedback');
+    const nextBtn = document.getElementById('btn-next-piece');
+
+    optsContainer.innerHTML = '';
+    fbBox.classList.add('hidden');
+    nextBtn.classList.add('hidden');
+
+    // Embaralha alternativas para evitar previsibilidade
+    const optionsWithFlag = step.options.map((text, i) => ({
+        text,
+        isCorrect: i === step.correct
+    }));
+    for (let i = optionsWithFlag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [optionsWithFlag[i], optionsWithFlag[j]] = [optionsWithFlag[j], optionsWithFlag[i]];
+    }
+    const correctIndex = optionsWithFlag.findIndex(o => o.isCorrect);
+
+    let pieceUnlocked = false;
+
+    optionsWithFlag.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left bg-stone-50 hover:bg-amber-50 border-2 border-stone-200 hover:border-amber-400 rounded-2xl p-3.5 text-xs sm:text-sm font-medium text-slate-800 transition cursor-pointer flex items-start gap-2.5";
+        btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-slate-800 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">${String.fromCharCode(65 + i)}</span><span>${opt.text}</span>`;
+
+        btn.onclick = () => {
+            sfx.init();
+            const isRight = i === correctIndex;
+
+            if (isRight) {
+                sfx.fit();
+                Array.from(optsContainer.children).forEach((child, cIdx) => {
+                    child.disabled = true;
+                    child.classList.remove('hover:bg-amber-50', 'hover:border-amber-400', 'cursor-pointer');
+                    if (cIdx === correctIndex) {
+                        child.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-950');
+                    } else {
+                        child.classList.add('opacity-50');
+                    }
+                });
+
+                if (!pieceUnlocked) {
+                    pieceUnlocked = true;
+                    unlockTreePiece(step.pieceId);
+                    builtCount++;
+                    updateProgressUI();
+                }
+
+                fbBox.classList.remove('hidden', 'bg-rose-50', 'border-rose-300');
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                document.getElementById('q-fb-title').textContent = "✅ Peça encaixada na árvore!";
+                document.getElementById('q-fb-title').className = "font-bold text-sm sm:text-base mb-1 text-emerald-800";
+                document.getElementById('q-fb-body').textContent = step.explanation;
+                document.getElementById('q-fb-ref').textContent = step.ref;
+
+                nextBtn.textContent = (idx + 1 >= TREE_STEPS.length)
+                    ? "🌳 Concluir e Ver Árvores Completas!"
+                    : "Encaixar Peça e Próxima Pergunta ➔";
+                nextBtn.classList.remove('hidden');
+            } else {
+                sfx.err();
+                btn.disabled = true;
+                btn.classList.remove('bg-stone-50', 'hover:bg-amber-50', 'border-stone-200', 'cursor-pointer');
+                btn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-900', 'opacity-80');
+
+                fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300');
+                fbBox.classList.add('bg-rose-50', 'border-rose-300');
+                document.getElementById('q-fb-title').textContent = "⚠️ Tente novamente para encaixar esta peça!";
+                document.getElementById('q-fb-title').className = "font-bold text-sm sm:text-base mb-1 text-rose-800";
+                document.getElementById('q-fb-body').textContent = "Releia com atenção a relação entre o SUS, a Cartilha da DPE/BA e os terreiros e escolha outra alternativa.";
+                document.getElementById('q-fb-ref').textContent = step.ref;
+            }
+        };
+
+        optsContainer.appendChild(btn);
+    });
+}
+
+function restartTreesGame() {
+    currentStepIndex = 0;
+    builtCount = 0;
+    document.querySelectorAll('.tree-piece').forEach(el => el.classList.remove('built', 'highlight-pulse'));
+    document.getElementById('victory-panel').classList.add('hidden');
+    document.getElementById('quiz-area').classList.remove('hidden');
+    updateProgressUI();
+    renderQuestion(0);
+}
+
+// ============================================================================
+// 4. EVENTOS DE NAVEGAÇÃO, SOM E DOWNLOAD DE index.html
+// ============================================================================
+document.getElementById('btn-next-piece').addEventListener('click', () => {
+    currentStepIndex++;
+    if (currentStepIndex >= TREE_STEPS.length) {
+        sfx.complete();
+        setMobileTreeTab('both');
+        document.getElementById('quiz-area').classList.add('hidden');
+        document.getElementById('victory-panel').classList.remove('hidden');
+    } else {
+        renderQuestion(currentStepIndex);
+    }
+});
+
+document.getElementById('btn-restart-all').addEventListener('click', restartTreesGame);
+
+document.getElementById('btn-sound').addEventListener('click', (e) => {
+    sfx.muted = !sfx.muted;
+    e.currentTarget.textContent = sfx.muted ? '🔇' : '🔊';
+});
+
+document.getElementById('tab-tree-prob').addEventListener('click', () => setMobileTreeTab('prob'));
+document.getElementById('tab-tree-sol').addEventListener('click', () => setMobileTreeTab('sol'));
+document.getElementById('tab-tree-both').addEventListener('click', () => setMobileTreeTab('both'));
+
+document.getElementById('btn-download-html').addEventListener('click', () => {
+    const clone = document.documentElement.cloneNode(true);
+    // Garante que o arquivo index.html baixado comece limpo na peça 1
+    clone.querySelectorAll('.tree-piece').forEach(el => el.classList.remove('built', 'highlight-pulse'));
+    const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+
+// ============================================================================
+// 5. GERADOR NATIVO DE QR CODE (ISO/IEC 18004 - LEITURA PERFEITA NO CELULAR)
+// ============================================================================
+const TreeQR = (() => {
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+    const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+
+    function rsEncode(data, ecLen) {
+        let g = new Uint8Array([1]);
+        for (let i = 0; i < ecLen; i++) {
+            const next = new Uint8Array(g.length + 1);
+            for (let j = 0; j < g.length; j++) {
+                next[j] ^= g[j];
+                next[j + 1] ^= mul(g[j], EXP[i]);
+            }
+            g = next;
+        }
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+            const c = res[i];
+            if (c) {
+                for (let j = 0; j < g.length; j++) {
+                    res[i + j] ^= mul(g[j], c);
+                }
+            }
+        }
+        return res.slice(data.length);
+    }
+
+    const VERS = [
+        [1,  19,  7, 1, []],
+        [2,  34, 10, 1, [6, 18]],
+        [3,  55, 15, 1, [6, 22]],
+        [4,  80, 20, 1, [6, 26]],
+        [5, 108, 26, 1, [6, 30]],
+        [6, 136, 18, 2, [6, 34]],
+        [7, 156, 20, 2, [6, 22, 38]],
+        [8, 194, 24, 2, [6, 24, 42]],
+        [9, 232, 30, 2, [6, 26, 46]],
+        [10,274, 18, 4, [6, 28, 50]]
+    ];
+
+    function scoreMask(grid, size) {
+        let penalty = 0;
+        for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+                if (grid[r][c] === grid[r][c - 1]) {
+                    run++;
+                    if (run === 5) penalty += 3;
+                    else if (run > 5) penalty += 1;
+                } else run = 1;
+            }
+        }
+        for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+                if (grid[r][c] === grid[r - 1][c]) {
+                    run++;
+                    if (run === 5) penalty += 3;
+                    else if (run > 5) penalty += 1;
+                } else run = 1;
+            }
+        }
+        for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+                const v = grid[r][c];
+                if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) {
+                    penalty += 3;
+                }
+            }
+        }
+        return penalty;
+    }
+
+    function computeFormatBits(maskPattern) {
+        const data = (0b01 << 3) | (maskPattern & 0b111);
+        let rem = data << 10;
+        const gen = 0b10100110111;
+        for (let i = 4; i >= 0; i--) {
+            if ((rem >> (i + 10)) & 1) rem ^= (gen << i);
+        }
+        return ((data << 10) | rem) ^ 0b101010000010010;
+    }
+
+    function draw(canvas, text) {
+        const cleanText = String(text || "https://ufrb.edu.br/semulpato-arvores").trim().slice(0, 240);
+        const bytes = new TextEncoder().encode(cleanText);
+        const v = VERS.find(item => {
+            const lenBits = item[0] <= 9 ? 8 : 16;
+            return (4 + lenBits + bytes.length * 8) <= item[1] * 8;
+        }) || VERS[VERS.length - 1];
+
+        const [ver, totalDataCW, ecCWPerBlock, numBlocks, align] = v;
+        const size = ver * 4 + 17;
+        const lenBits = ver <= 9 ? 8 : 16;
+
+        const bits = [];
+        const push = (val, n) => {
+            for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        push(0b0100, 4);
+        const maxPayload = Math.floor((totalDataCW * 8 - 4 - lenBits) / 8);
+        const payload = bytes.slice(0, maxPayload);
+        push(payload.length, lenBits);
+        payload.forEach(b => push(b, 8));
+        push(0, Math.min(4, totalDataCW * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dcw = new Uint8Array(totalDataCW);
+        for (let i = 0; i < bits.length / 8; i++) {
+            let b = 0;
+            for (let k = 0; k < 8; k++) b = (b << 1) | bits[i * 8 + k];
+            dcw[i] = b;
+        }
+        for (let i = bits.length / 8, p = 0; i < totalDataCW; i++, p++) {
+            dcw[i] = p % 2 ? 0x11 : 0xec;
+        }
+
+        const baseLen = Math.floor(totalDataCW / numBlocks);
+        const extra = totalDataCW % numBlocks;
+        const dBlocks = [], eBlocks = [];
+        let off = 0;
+        for (let b = 0; b < numBlocks; b++) {
+            const bLen = baseLen + (b >= numBlocks - extra ? 1 : 0);
+            const slice = dcw.slice(off, off + bLen);
+            off += bLen;
+            dBlocks.push(slice);
+            eBlocks.push(rsEncode(slice, ecCWPerBlock));
+        }
+
+        const all = [];
+        const maxBLen = baseLen + (extra > 0 ? 1 : 0);
+        for (let i = 0; i < maxBLen; i++) {
+            for (let b = 0; b < numBlocks; b++) {
+                if (i < dBlocks[b].length) all.push(dBlocks[b][i]);
+            }
+        }
+        for (let i = 0; i < ecCWPerBlock; i++) {
+            for (let b = 0; b < numBlocks; b++) all.push(eBlocks[b][i]);
+        }
+
+        const baseGrid = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const fn = Array.from({ length: size }, () => new Uint8Array(size));
+        const setF = (r, c, val) => {
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+                baseGrid[r][c] = val ? 1 : 0;
+                fn[r][c] = 1;
+            }
+        };
+
+        const finder = (r0, c0) => {
+            for (let dr = -1; dr <= 7; dr++) {
+                for (let dc = -1; dc <= 7; dc++) {
+                    const ok = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+                        (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                    setF(r0 + dr, c0 + dc, ok);
+                }
+            }
+        };
+        finder(0, 0);
+        finder(0, size - 7);
+        finder(size - 7, 0);
+
+        if (align.length > 0) {
+            for (const r of align) {
+                for (const c of align) {
+                    if (fn[r][c]) continue;
+                    for (let dr = -2; dr <= 2; dr++) {
+                        for (let dc = -2; dc <= 2; dc++) {
+                            setF(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (!dr && !dc));
+                        }
+                    }
+                }
+            }
+        }
+
+        for (let i = 8; i < size - 8; i++) {
+            setF(6, i, i % 2 === 0);
+            setF(i, 6, i % 2 === 0);
+        }
+
+        for (let i = 0; i < 9; i++) if (i !== 6) { setF(8, i, 0); setF(i, 8, 0); }
+        for (let i = 0; i < 8; i++) { setF(8, size - 1 - i, 0); setF(size - 1 - i, 8, 0); }
+        setF(size - 8, 8, 1);
+
+        if (ver >= 7) {
+            let vBits = ver << 12;
+            let rem = vBits;
+            for (let i = 5; i >= 0; i--) {
+                if ((rem >> (i + 12)) & 1) rem ^= (0x1f25 << i);
+            }
+            const verWord = vBits | rem;
+            for (let i = 0; i < 18; i++) {
+                const bit = (verWord >> i) & 1;
+                const r = Math.floor(i / 3);
+                const c = size - 11 + (i % 3);
+                setF(r, c, bit);
+                setF(c, r, bit);
+            }
+        }
+
+        const maskFns = [
+            (r, c) => (r + c) % 2 === 0,
+            (r, c) => r % 2 === 0,
+            (r, c) => c % 3 === 0,
+            (r, c) => (r + c) % 3 === 0,
+            (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+            (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+            (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+            (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+        ];
+
+        const stream = [];
+        all.forEach(cw => { for (let b = 7; b >= 0; b--) stream.push((cw >> b) & 1); });
+
+        const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+        const c2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+
+        let bestGrid = null;
+        let bestScore = Infinity;
+
+        for (let m = 0; m < 8; m++) {
+            const g = baseGrid.map(row => Int8Array.from(row));
+            let bi = 0, up = true;
+            for (let rCol = size - 1; rCol >= 1; rCol -= 2) {
+                if (rCol === 6) rCol = 5;
+                for (let vRow = 0; vRow < size; vRow++) {
+                    const r = up ? size - 1 - vRow : vRow;
+                    for (let dx = 0; dx < 2; dx++) {
+                        const c = rCol - dx;
+                        if (!fn[r][c]) {
+                            const rawBit = bi < stream.length ? stream[bi++] : 0;
+                            g[r][c] = rawBit ^ (maskFns[m](r, c) ? 1 : 0);
+                        }
+                    }
+                }
+                up = !up;
+            }
+
+            const fmt = computeFormatBits(m);
+            for (let i = 0; i < 15; i++) {
+                const bit = (fmt >> (14 - i)) & 1;
+                g[c1[i][0]][c1[i][1]] = bit;
+                g[c2[i][0]][c2[i][1]] = bit;
+            }
+
+            const sc = scoreMask(g, size);
+            if (sc < bestScore) {
+                bestScore = sc;
+                bestGrid = g;
+            }
+        }
+
+        const renderSize = 360;
+        canvas.width = renderSize;
+        canvas.height = renderSize;
+        const q = 4;
+        const tot = size + q * 2;
+        const cell = Math.floor(renderSize / tot);
+        const offset = Math.floor((renderSize - cell * tot) / 2);
+        const ctx = canvas.getContext('2d');
+
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, renderSize, renderSize);
+
+        ctx.fillStyle = '#000000';
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (bestGrid[r][c] === 1) {
+                    ctx.fillRect(offset + (c + q) * cell, offset + (r + q) * cell, cell, cell);
+                }
+            }
+        }
+    }
+    return { draw };
+})();
+
+function refreshTreeQR() {
+    const inp = document.getElementById('qr-url-input');
+    const url = inp.value.trim() || "https://ufrb.edu.br/semulpato-arvores";
+    const c = document.getElementById('qr-canvas');
+    TreeQR.draw(c, url);
+    document.getElementById('qr-img').src = c.toDataURL('image/png');
+}
+
+function openTreeQRModal() {
+    const inp = document.getElementById('qr-url-input');
+    if (!inp.value.trim()) {
+        inp.value = "https://ufrb.edu.br/semulpato-arvores";
+    }
+    refreshTreeQR();
+    document.getElementById('qr-modal').classList.remove('hidden');
+}
+
+document.getElementById('btn-qr').addEventListener('click', openTreeQRModal);
+document.getElementById('btn-victory-qr').addEventListener('click', openTreeQRModal);
+document.getElementById('btn-close-qr').addEventListener('click', () => document.getElementById('qr-modal').classList.add('hidden'));
+document.getElementById('qr-url-input').addEventListener('input', refreshTreeQR);
+
+document.getElementById('btn-download-qr').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = 'QRCode_Arvores_do_Cuidado_SEMULPATO_UFRB.png';
+    a.href = document.getElementById('qr-canvas').toDataURL('image/png');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+});
+
+// Inicialização
+window.onload = function () {
+    updateProgressUI();
+    renderQuestion(0);
+    refreshTreeQR();
+    if (window.innerWidth < 640) {
+        setMobileTreeTab('prob');
+    }
+};
+</script>
+
+</body></html>
